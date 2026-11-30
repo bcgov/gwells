@@ -10,9 +10,9 @@ RUN python3 -m pip install --upgrade pip
 RUN python3 -m pip install ptvsd
 RUN python3 -m pip install 'setuptools<58.0'
 
-COPY . /app/backend
+COPY --chown=1001:0 . /app/backend
 
-RUN chmod -R +x /app/backend
+RUN chmod -R g=u /app/backend && chmod -R +x /app/backend
 
 RUN python3 -m pip install -r requirements.txt
 
