@@ -99,7 +99,7 @@ To have a more complete dataset while running locally, you can opt to point the 
 
 1. Duplicate `.env.template` and rename the new file as `.env.test`
 
-2. Using the database secrets from GWELLS' staging namespace on OpenShift, replace the variables in your new `.env.test` file. You'll need to change `ENVIRONMENT` to 'test' as well to ensure the proper `command` is run from the `app/scripts/backend-command-script.sh` file.
+2. Using the database secrets from GWELLS' staging namespace on OpenShift, replace the variables in your new `.env.test` file. You'll need to change `ENVIRONMENT` to 'test' as well.
 
    Note: to get the `GWELLS_SERVICE_HOST` and `GWELLS_SERVICE_PORT`, use the `oc` CLI and login to GWELLS' test namespace; run the following command to view the `TransportServer` for the staging database:
 
@@ -194,12 +194,6 @@ Visit the following links to browse the API and frontend applications:
 - Django REST API development server: <http://localhost:8000/gwells/api/>
 - Vite frontend development server: <http://localhost:8080/>
 
-### Running tests
-
-For comprehensive testing information visit the [Wiki](https://github.com/bcgov/gwells/wiki/Testing)
-Postman API tests:
-Import the json test collections in the `api-tests/` folder into [Postman](https://www.getpostman.com/).
-
 ### Import a Shapefile
 
 Single shapefile, with aquifer ID specified in CLI.
@@ -226,10 +220,6 @@ docker-compose exec backend python manage.py import_licences
 ```
 
 There is a cronjob on OpenShift which pulls in license data from the Water Rights Licences dataset in the BC Data Catologue every morning. Import_licences.py then empties and rebuilds the well_licences table in the db.
-
-### Making pull requests
-
-Pull requests made from branches in the bcgov/gwells repo will kick off a dev pipeline, which runs tests and deploys a preview environment containing your changes. The pull request page will update when the environment is deployed and mandatory checks (unit tests, etc.) pass or fail.
 
 ## Architecture
 
