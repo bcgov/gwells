@@ -240,11 +240,6 @@ export default {
         this.removeRowByIndex(index)
       }
     },
-    toggleAquiferParametersLengthRequired (index) {
-      const instance = this.aquiferParametersData[index]
-      instance.length_required = !instance.length_required
-      this.aquiferParametersData[index] = instance
-    },
     getAquiferParametersError (index) {
       if (this.errors && 'aquifer_parameters_set' in this.errors && index in this.errors['aquifer_parameters_set']) {
         return this.errors['aquifer_parameters_set'][index]
@@ -288,6 +283,7 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if aquiferParameters can be defined after creation
     // When component created, add an initial row of aquiferParameters.
     if (!this.aquiferParameters.length) {
       for (let i = 0; i < 1; i++) {

@@ -278,6 +278,7 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if lithology can be defined after creation
     // When component created, add an initial row of lithology.
     if (!this.lithology.length) {
       for (let i = 0; i < 10; i++) {

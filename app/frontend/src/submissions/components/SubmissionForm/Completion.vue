@@ -190,6 +190,7 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if artesianPressure can be defined after creation
     this.artesianPressure.psi = this.artesianPressurePSI
     this.artesianPressure.head = this.artesianPressureHead
     if (this.artesianPressurePSI || this.artesianPressureHead) {

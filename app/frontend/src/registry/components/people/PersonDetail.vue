@@ -114,7 +114,7 @@
                 <application-add
                     class="mb-3"
                     v-on:close="closeApplication(registration.registries_activity)"
-                    :modelValue="getApplication(registration.registries_activity)"
+                    :value="getApplication(registration.registries_activity)"
                     :activity="registration.registries_activity"
                     mode="edit">
                     <div class="mt-4 flex gap-2">
@@ -295,7 +295,7 @@
                 plain/>
               <div class="mt-4" v-if="commonStore.uploadFiles.length > 0">
                 <ul>
-                  <li v-for="(f, index) in uploadFiles" :key="index">{{f.name}}</li>
+                  <li v-for="(f, index) in commonStore.uploadFiles" :key="index">{{f.name}}</li>
                 </ul>
               </div>
             </label>
@@ -303,7 +303,7 @@
           <div class="mt-4">
             <person-documents :files="person_files"
               v-on:fetchFiles="fetchFiles"
-              :guid="currentDriller.person_guid"></person-documents>
+              :guid="currentDriller.person_guid"/>
           </div>
           <div class="mt-4 flex gap-2">
             <Button label="Save" type="submit" @click="uploadAttachments()" :disabled="commonStore.uploadFiles.length === 0" />
@@ -385,7 +385,7 @@ export default {
     loading () { return this.registryStore.loading },
     files: {
       get: function () {
-        return this.uploadFiles
+        return this.commonStore.uploadFiles
       },
       set: function (value) {
         this.commonStore.setFiles(value)

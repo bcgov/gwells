@@ -264,16 +264,25 @@ export default {
       temporaryDeactivateModal: false
     }
   },
-  created () {
-    if (this.latitude || this.longitude) {
-      // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
-      // and East/Northing get populated.
-      this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
+  watch: {
+    latitude () {
+      if (this.latitude) {
+        // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
+        // and East/Northing get populated.
+        this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
+      }
+      // Save original the coords to compare against if user select "No" to the modal
+      this.initialLatitude = this.latitude
+    },
+    longitude () {
+      if (this.longitude) {
+        // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
+        // and East/Northing get populated.
+        this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
+      }
+      // Save original the coords to compare against if user select "No" to the modal
+      this.initialLongitude = this.longitude
     }
-
-    // Save original the coords to compare against if user select "No" to the modal
-    this.initialLatitude = this.latitude
-    this.initialLongitude = this.longitude
   },
   computed: {
     submissionStore() { return useSubmissionStore() },

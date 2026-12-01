@@ -191,6 +191,7 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if closureDescriptionSet can be defined after creation
     if (!this.closureDescriptionSet.length) {
       for (let i = 0; i < 10; i++) {
         this.addClosureRow()
