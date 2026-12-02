@@ -232,9 +232,10 @@ class Command(BaseCommand):
             logger.info('uploading {}'.format(filename))
             with open(filename, 'rb') as file_data:
                 file_stat = os.stat(filename)
+                valid_filename = filename.removeprefix("/")
                 # our target supports versioned location writing, if the version is blank, continue
                 #   outputting just as we have in the past, otherwise output to export/versionNumberHere/fileNameHere
-                target = f'export/{filename}' if version == '' else f'export/{version}/{filename}'
+                target = f'export/{valid_filename}' if version == '' else f'export/{version}/{valid_filename}'
                 minio_client.put_object(get_env_variable('S3_WELL_EXPORT_BUCKET'),
                                         target,
                                         file_data,
