@@ -155,7 +155,7 @@
                 v-bind:item="item"
                 v-bind:key="item.id"
                 v-on:close="closeApplication (drillApplications, item.id)"
-                v-model="item.data"
+                :value="item.data"
                 activity="DRILL"
                 mode="add"/>
             </div>
@@ -193,7 +193,7 @@
                 v-bind:item="item"
                 v-bind:key="item.id"
                 v-on:close="closeApplication (pumpApplications, item.id)"
-                v-model="item.data"
+                :value="item.data"
                 activity="PUMP"
                 mode="add"/>
             </div>

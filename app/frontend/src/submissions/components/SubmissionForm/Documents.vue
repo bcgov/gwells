@@ -195,6 +195,14 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if attachments can be defined after creation
+    // When component created, add an initial row of attachments.
+    if (this.attachments && this.attachments.length > 0) {
+      this.attachments.forEach((attachment) => {
+        this.attachmentsData.push({ ...attachment })
+      })
+    }
+    this.addRow()
   },
   computed: {
     commonStore () { return useCommonStore() },
@@ -238,15 +246,6 @@ export default {
         }
       }
     }
-  },
-  created () {
-    // When component created, add an initial row of attachments.
-    if (this.attachments && this.attachments.length > 0) {
-      this.attachments.forEach((attachment) => {
-        this.attachmentsData.push({ ...attachment })
-      })
-    }
-    this.addRow()
   },
   methods: {
     handleFileDelete (value, doc_status, e) {
@@ -321,11 +320,6 @@ export default {
       } else {
         this.removeRowByIndex(index)
       }
-    },
-    toggleAttachmentLengthRequired (index) {
-      const instance = this.attachmentsData[index]
-      instance.length_required = !instance.length_required
-      this.attachmentsData[index] = instance
     },
     getAttachmentError (index) {
       return this.errors && 'attachment_set' in this.errors && index in this.errors['attachment_set']

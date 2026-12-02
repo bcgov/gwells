@@ -58,7 +58,7 @@
               <div>
                 <application-edit
                   :activity="activity"
-                  v-model="applicationFormValue"
+                  :value="applicationFormValue"
                   mode="edit"
                   v-on:isValid="onApplicationIsValid"
                   v-on:close="confirmCancelModal=true"/>

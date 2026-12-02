@@ -33,9 +33,9 @@ Licensed under the Apache License, Version 2.0 (the "License");
             <td>
               <Checkbox
                 v-model="casing.length_not_required"
+                binary
                 inline
-                class="mr-0 mt-2"
-                @change="toggleCasingLengthRequired(index)"/>
+                class="mr-0 mt-2"/>
             </td>
             <td>
               <form-input
@@ -43,7 +43,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 :id="'casingFrom_' + index"
                 type="number"
                 v-model="casing.start"
-                :disabled="casing.length_not_required"
+                :disabled="!casing.length_not_required"
                 :errors="getCasingError(index).start"/>
             </td>
             <td>
@@ -52,7 +52,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 :id="'casingTo_' + index"
                 type="number"
                 v-model="casing.end"
-                :disabled="casing.length_not_required"
+                :disabled="!casing.length_not_required"
                 :errors="getCasingError(index).end"/>
             </td>
             <td>
@@ -200,11 +200,6 @@ export default {
         this.removeRowByIndex(index)
       }
     },
-    toggleCasingLengthRequired (index) {
-      const instance = this.casingsData[index]
-      instance.length_not_required = !instance.length_not_required
-      this.casingsData[index] = instance
-    },
     getCasingError (index) {
       if (this.errors && 'casing_set' in this.errors && index in this.errors['casing_set']) {
         return this.errors['casing_set'][index]
@@ -245,6 +240,7 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
+    // NOTE: This may cause a race case if casings can be defined after creation
     // When component created, add an initial row of casings.
     if (!this.casings.length) {
       for (let i = 0; i < 3; i++) {

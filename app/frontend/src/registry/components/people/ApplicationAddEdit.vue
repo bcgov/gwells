@@ -38,33 +38,30 @@
           <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="form-group">
             <label for="issued-by">Issued by</label>
             <Select
-            inputId="issued-by"
-            :options="formOptions.issuer"
-            optionLabel="text"
-            optionValue="value"
-            v-model="qualificationForm.primary_certificate.acc_cert_guid"
-            required
-            placeholder="Please select an option"/>
+              inputId="issued-by"
+              :options="formOptions.issuer"
+              optionLabel="text"
+              optionValue="value"
+              v-model="qualificationForm.primary_certificate.acc_cert_guid"
+              required
+              placeholder="Please select an option"/>
             <label for="cert-num">Certificate number</label>
             <InputText
-            inputId="cert-num"
-            type="text"
-            placeholder="Enter certificate number"
-            v-model="qualificationForm.primary_certificate_no"
-            required/>
+              inputId="cert-num"
+              type="text"
+              placeholder="Enter certificate number"
+              v-model="qualificationForm.primary_certificate_no"
+              required/>
           </responsive-grid>
           <responsive-grid :cols="[2, 10]" gap="2" class="form-group font-bold mb-2">
             <div>Select classification</div>
             <div class="flex flex-wrap lg:gap-4 gap-2 sm:flex-row">
-              <div v-for="option in formOptions.classifications" :key="option.value" class="flex items-center gap-2">
-                <RadioButton
-                  v-model="qualificationForm.subactivity.registries_subactivity_code"
-                  :value="option.value"
-                  :inputId="option.value"
-                  @change="changedClassification"
-                  required/>
-                <label :for="option.value" class="font-normal">{{ option.text }}</label>
-              </div>
+              <RadioButtonGroup v-model="qualificationForm.subactivity.registries_subactivity_code">
+                <div v-for="option in formOptions.classifications" :key="option.value" class="flex align-items-center gap-2">
+                  <RadioButton :value="option.value" :inputId="option.value"/>
+                  <label :for="option.value" class="font-normal">{{ option.text }}</label>
+                </div>
+              </RadioButtonGroup>
             </div>
           </responsive-grid>
           <responsive-grid :cols="[12, 8]" :sm="12" gap="2" class="form-group mb-2">

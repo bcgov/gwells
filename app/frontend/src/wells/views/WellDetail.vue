@@ -61,46 +61,46 @@ Licensed under the Apache License, Version 2.0 (the "License");
             </div>
           </legend>
           <responsive-grid :cols="12" :md="4">
-            <span><b>Well Tag Number:</b> {{ well_tag_number }}</span>
-            <span><b>Well Status:</b> {{ well_status }}</span>
+            <span><b>Well Tag Number:</b> {{ well.well_tag_number }}</span>
+            <span><b>Well Status:</b> {{ well.well_status }}</span>
             <span>
               <b>Observation Well Number: </b>
               <a
-                v-if="observation_well_number"
+                v-if="well.observation_well_number"
                 id="obs_well_number"
-                :href="`https://experience.arcgis.com/experience/a5a830881eeb4725ba20d96e08371a5d#widget_22=text:${observation_well_number}`"
+                :href="`https://experience.arcgis.com/experience/a5a830881eeb4725ba20d96e08371a5d#widget_22=text:${well.observation_well_number}`"
                 target="_blank"
-              >{{ observation_well_number }}</a>
+              >{{ well.observation_well_number }}</a>
             </span>
 
-            <span><b>Well Identification Plate Number:</b> {{ identification_plate_number }}</span>
-            <span><b>Well Class:</b> {{ well_class }}</span>
-            <span><b>Observation Well Status:</b> {{ observation_well_status }}</span>
+            <span><b>Well Identification Plate Number:</b> {{ well.identification_plate_number }}</span>
+            <span><b>Well Class:</b> {{ well.well_class }}</span>
+            <span><b>Observation Well Status:</b> {{ well.observation_well_status }}</span>
 
-            <span><b>Owner Name:</b> {{ owner_full_name }}</span>
-            <span><b>Well Subclass:</b> {{ well_subclass }}</span>
+            <span><b>Owner Name:</b> {{ well.owner_full_name }}</span>
+            <span><b>Well Subclass:</b> {{ well.well_subclass }}</span>
             <span><b>Environmental Monitoring Data System (EnMoDS) ID:</b>
-              <i v-if="enmods"
+              <i v-if="well.ems"
                 class="fa fa-question-circle color-info print:hidden mr-1 ml-1"
                 v-tooltip.top="'Use this ID in the Location ID field on the linked EnMoDS website to access water quality data.'">
               </i>
               <a
-              v-if="enmods"
+              v-if="well.ems"
               href="https://enmodswr.nrs.gov.bc.ca/search/basic/"
               target="_blank"
-              >{{ enmods }}</a>
+              >{{ well.ems }}</a>
             </span>
 
-            <span><b>Intended Water Use:</b> {{ intended_water_use }}</span>
+            <span><b>Intended Water Use:</b> {{ well.intended_water_use }}</span>
             <span>
               <b>Aquifer Number: </b>
-              <router-link v-if="aquifer" :to="{ name: 'aquifers-view', params: { id: aquifer } }">
-                {{ aquifer }}
+              <router-link v-if="well.aquifer" :to="{ name: 'aquifers-view', params: { id: well.aquifer } }">
+                {{ well.aquifer }}
               </router-link>
             </span>
-            <span><b>Alternative specs submitted:</b> {{ alternative_specs_submitted }}</span>
+            <span><b>Alternative specs submitted:</b> {{ well.alternative_specs_submitted }}</span>
 
-            <span><b>Artesian Condition:</b> {{ booleanToYesNo(artesian_conditions) }}</span>
+            <span><b>Artesian Condition:</b> {{ booleanToYesNo(well.artesian_conditions || false) }}</span>
             <span>
               <b>Technical Report:</b>
               <a
@@ -112,7 +112,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
               > Report Available</a>
               <span v-if="!technical_report"> N/A</span>
             </span>
-            <span><b>Drinking Water Area Indicator:</b> {{ booleanToYesNo(drinking_water_protection_area_ind) }}</span>
+            <span><b>Drinking Water Area Indicator:</b> {{ booleanToYesNo(well.drinking_water_protection_area_ind || false) }}</span>
           </responsive-grid>
         </fieldset>
 
@@ -149,11 +149,11 @@ Licensed under the Apache License, Version 2.0 (the "License");
         <fieldset id="well_licensing_fieldset" class="my-4 detail-section">
           <legend class="w-full mb-2">Licensing Information</legend>
           <responsive-grid :cols="12" :md="4">
-            <span><b>Licensed Status:</b> {{ recordLicence?.status }}</span>
+            <span><b>Licensed Status:</b> {{ recordLicense?.status }}</span>
             <span>
-              <b>Licence Number{{ recordLicence.number.length > 1 ? "s" : "" }}:</b>&nbsp;
-              <a v-for="(licence, index) in recordLicence.number" :key="index" :href="`https://j200.gov.bc.ca/pub/ams/Default.aspx?PossePresentation=AMSPublic&amp;PosseObjectDef=o_ATIS_DocumentSearch&amp;PosseMenuName=WS_Main&Criteria_LicenceNumber=${licence}`" target="_blank">
-                {{ licence}}{{ index + 1 < recordLicence.number.length ? ", " : ""}}
+              <b>Licence Number{{ recordLicense.number.length > 1 ? "s" : "" }}:</b>&nbsp;
+              <a v-for="(license, index) in recordLicense.number" :key="index" :href="`https://j200.gov.bc.ca/pub/ams/Default.aspx?PossePresentation=AMSPublic&amp;PosseObjectDef=o_ATIS_DocumentSearch&amp;PosseMenuName=WS_Main&Criteria_LicenceNumber=${license}`" target="_blank">
+                {{ license}}{{ index + 1 < recordLicense.number.length ? ", " : ""}}
               </a>
             </span>
           </responsive-grid>
@@ -234,7 +234,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
               </div>
               <div>
                 <div><span class="font-bold">Zone:</span> {{UTM.zone}}</div>
-                <div><span class="font-bold">Coordinate Acquisition Code:</span> {{coordinate_acquisition_code}}</div>
+                <div><span class="font-bold">Coordinate Acquisition Code:</span> {{ well.coordinate_acquisition_code }}</div>
               </div>
             </div>
           </div>
@@ -669,7 +669,7 @@ export default {
       ],
       submissionsPerPage: 5,
       submissionsPage: 1,
-      recordLicence: { status: '', number: [] },
+      recordLicense: { status: '', number: [] },
       loading: false,
       error: null
     }
@@ -677,19 +677,6 @@ export default {
   computed: {
     ...mapStores(useCommonStore, useSubmissionStore, useWellsStore),
     well () { return this.wellsStore.wellRecord ?? {} },
-    well_tag_number () { return this.wellsStore.wellRecord?.well_tag_number ?? '' },
-    well_status () { return this.wellsStore.wellRecord?.well_status ?? '' },
-    observation_well_number () { return this.wellsStore.wellRecord?.observation_well_number ?? '' },
-    identification_plate_number () { return this.wellsStore.wellRecord?.identification_plate_number ?? '' },
-    well_class () { return this.wellsStore.wellRecord?.well_class ?? '' },
-    owner_full_name () { return this.wellsStore.wellRecord?.owner_full_name ?? '' },
-    well_subclass () { return this.wellsStore.wellRecord?.well_subclass ?? '' },
-    enmods () { return this.wellsStore.wellRecord?.ems ?? '' },
-    intended_water_use () { return this.wellsStore.wellRecord?.intended_water_use ?? '' },
-    aquifer () { return this.wellsStore.wellRecord?.aquifer ?? '' },
-    alternative_specs_submitted () { return this.wellsStore.wellRecord?.alternative_specs_submitted ?? '' },
-    artesian_conditions () { return this.wellsStore.wellRecord?.artesian_conditions ?? false },
-    drinking_water_protection_area_ind () { return this.wellsStore.wellRecord?.drinking_water_protection_area_ind ?? false },
     id () { return parseInt(this.$route.params.id) || null },
     wellDates () {
       return [{
@@ -744,9 +731,9 @@ export default {
         ApiService.query(`wells/licensing?well_tag_number=${this.id}`).then((response) => {
           return response.data || {}
         })
-      ]).then(([wellData, licenceData]) => {
+      ]).then(([wellData, licenseData]) => {
         this.wellsStore.setWellRecord(wellData);
-        this.recordLicence = licenceData;
+        this.recordLicense = licenseData;
       }).finally(() => {
         this.loading = false
       })
