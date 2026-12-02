@@ -198,7 +198,7 @@ class Command(BaseCommand):
         :param options: django managed options
         """
         logger.info('starting export')
-        zip_filename = '/tmp/gwells.zip'
+        zip_filename = 'gwells.zip'
         spreadsheet_filename = 'gwells.xlsx'
         for version_desc in self.versioning_descriptor:
             version = version_desc['version']
@@ -232,10 +232,9 @@ class Command(BaseCommand):
             logger.info('uploading {}'.format(filename))
             with open(filename, 'rb') as file_data:
                 file_stat = os.stat(filename)
-                valid_filename = filename.removeprefix("/")
                 # our target supports versioned location writing, if the version is blank, continue
                 #   outputting just as we have in the past, otherwise output to export/versionNumberHere/fileNameHere
-                target = f'export/{valid_filename}' if version == '' else f'export/{version}/{valid_filename}'
+                target = f'export/{filename}' if version == '' else f'export/{version}/{filename}'
                 minio_client.put_object(get_env_variable('S3_WELL_EXPORT_BUCKET'),
                                         target,
                                         file_data,
