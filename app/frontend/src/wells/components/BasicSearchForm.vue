@@ -17,7 +17,7 @@
       <div>
         <form-input id="id_search" group-class="font-weight-bold" v-model="searchString">
           <label>
-            Search by well tag or ID plate number, street address, city or owner name
+            <b>Search by well tag or ID plate number, street address, city or owner name</b>
             <i class="fa fa-question-circle color-info print:hidden"
               v-tooltip.top="'Enter the well electronic filing number or physical identification plate number, or the street address, city or well owner name.'">
             </i>
