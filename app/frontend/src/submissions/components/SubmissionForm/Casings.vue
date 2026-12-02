@@ -43,7 +43,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 :id="'casingFrom_' + index"
                 type="number"
                 v-model="casing.start"
-                :disabled="!casing.length_not_required"
+                :disabled="casing.length_not_required"
                 :errors="getCasingError(index).start"/>
             </td>
             <td>
@@ -52,7 +52,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 :id="'casingTo_' + index"
                 type="number"
                 v-model="casing.end"
-                :disabled="!casing.length_not_required"
+                :disabled="casing.length_not_required"
                 :errors="getCasingError(index).end"/>
             </td>
             <td>
