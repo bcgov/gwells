@@ -268,7 +268,7 @@ export default {
     }
   },
   watch: {
-    aquifers (aquifers) {
+    aquifers () {
       this.initForm()
     }
   },
@@ -325,10 +325,6 @@ export default {
     },
     rowHasValues (row) {
       return !Object.values(row).every((x) => !x)
-    },
-    focusRemoveModal () {
-      // Focus the "cancel" button in the confirm remove popup.
-      this.$refs.cancelRemoveBtn.$el.focus()
     },
     aquiferSearch: debounce((loading, search, vm) => {
       if (!search) {

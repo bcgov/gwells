@@ -118,7 +118,7 @@
             <div v-if="searchPerformed && !searchInProgress" class="w-full">
               <div class="flex gap-2 justify-between mb-2">
                 <span v-if="!emptyResults">
-                  Showing {{ displayOffset }} to {{ displayPageLength }} of {{ searchResultCount }}
+                  Showing {{ firstResult + 1 }} to {{ Math.min(searchResultCount, firstResult + searchResultsPerPage) }} of {{ searchResultCount }}
                 </span>
                 <span v-if="numRetiredAquifers > 0" class="flex items-center gap-2">
                   <Checkbox
@@ -126,7 +126,7 @@
                     inputId="showRetired"
                     binary
                     class="d-inline-block mb-2"/>
-                  <label for="showRetired">Show {{numRetiredAquifers}} retired aquifers</label>
+                  <label for="showRetired">Show {{ numRetiredAquifers }} retired aquifers</label>
                 </span>
               </div>
               <DataTable
@@ -137,11 +137,24 @@
                 :rows="searchResultsPerPage"
                 v-model:sort-field="sortBy"
                 v-model:sort-order="sortDesc"
+                @page="onPage"
                 :loading="searchInProgress"
                 :row-class="searchResultsRowClass"
                 stripedRows
                 showGridlines
-                tableStyle="min-width: 50rem">
+                tableStyle="min-width: 50rem"
+              >
+                <template #empty>
+                  No aquifers could be found.
+                </template>
+
+                <template #loading>
+                  <div class="text-center my-2">
+                    <ProgressSpinner class="align-middle"/>
+                    <strong> Loading...</strong>
+                  </div>
+                </template>
+
                 <Column
                   v-for="field of aquiferListFields"
                   :key="field.key"
@@ -161,17 +174,6 @@
                     </span>
                   </template>
                 </Column>
-
-                <template #empty>
-                  No aquifers could be found.
-                </template>
-
-                <template #loading>
-                  <div class="text-center my-2">
-                    <ProgressSpinner class="align-middle"/>
-                    <strong> Loading...</strong>
-                  </div>
-                </template>
               </DataTable>
               <div v-if="!emptyResults" class="my-4">
                 <div class="my-4">
@@ -212,7 +214,6 @@ import AquiferMap from './AquiferMap.vue'
 import features from '../../common/features.js'
 import { BC_LAT_LNG_BOUNDS, containsBounds } from '../../common/mapbox/geometry.js'
 
-const SEARCH_RESULTS_PER_PAGE = 10
 const AQUIFER_NOTATION_CODE = 'Notations'
 const UNPUBLISHED_AQUIFERS = 'Unpublished'
 const URL_QS_SEARCH_KEYS = ['constrain', 'resources__section__code', 'match_any', 'search']
@@ -251,8 +252,8 @@ export default {
       sortBy: 'id',
       sortDesc: false,
       search: query.search,
-      searchResultsPerPage: SEARCH_RESULTS_PER_PAGE,
-      currentPage: 1,
+      searchResultsPerPage: 10,
+      firstResult: 0,
       response: {},
       includeRetired: false,
       layers: [],
@@ -260,7 +261,6 @@ export default {
       noSearchCriteriaError: false,
       selectedSections,
       matchAny: Boolean(query.match_any),
-      selectMode: 'single',
       selectedAquiferId: null,
       mapViewBounds: null,
       loadingMap: false,
@@ -268,20 +268,6 @@ export default {
     }
   },
   computed: {
-    offset () { return parseInt(this.$route.query.offset, 10) || 0 },
-    displayOffset () {
-      return (this.currentPage * this.searchResultsPerPage) - this.searchResultsPerPage + 1
-    },
-    displayPageLength () {
-      if (this.searchResultCount > this.searchResultsPerPage) {
-        if ((this.currentPage * this.searchResultsPerPage) > this.searchResultCount) {
-          return this.searchResultCount
-        }
-        return this.currentPage * this.searchResultsPerPage
-      } else {
-        return this.searchResultCount
-      }
-    },
     emptyResults () { return this.searchResultCount === 0 },
     query () { return this.$route.query },
     searchedAquiferIds () { return (this.resultsTableData || []).map((aquifer) => aquifer.aquifer_id) },
@@ -338,6 +324,7 @@ export default {
     resourceSections () { return this.aquiferStore.sections }
   },
   methods: {
+    onPage(event) { this.firstResult = event.first },
     searchAquifers (payload) { this.aquiferStore.searchAquifers(payload) },
     setConstrainSearch (v) { this.aquiferStore.setConstrainSearch(v) },
     setSearchBounds (v) { this.aquiferStore.setSearchBounds(v) },
