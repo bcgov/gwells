@@ -249,7 +249,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
             showGridlines
             size="small"
             class="border border-gray-200"
-            :value="submission_work_dates"
+            :value="well.submission_work_dates"
             tableStyle="min-width: 50rem"
             paginator
             :rows="submissionsPerPage"
@@ -265,7 +265,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
             >
               <template v-if="create_date" v-slot:cell(create_date)="data">
                 <div>
-                  {{ DateTime.fromISO(data.item.create_date).toLocaleString(DateTime.DATETIME_FULL) }}
+                  {{ DateTime.fromISO(data.create_date).toLocaleString(DateTime.DATETIME_FULL) }}
                 </div>
               </template>
             </Column>
@@ -333,7 +333,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
             showGridlines
             size="small"
             class="border border-gray-200"
-            :value="lithologydescription_set"
+            :value="well.lithologydescription_set"
             tableStyle="min-width: 50rem"
           >
             <Column
@@ -432,10 +432,10 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 tableStyle="min-width: 30rem"
               >
                 <Column field="start" header="From">
-                  <template #body="{ data }">{{ excludeZeroDecimals(data.item.start) }}</template>
+                  <template #body="{ data }">{{ excludeZeroDecimals(data.start) }}</template>
                 </Column>
                 <Column field="end" header="To">
-                  <template #body="{ data }">{{ excludeZeroDecimals(data.item.end) }}</template>
+                  <template #body="{ data }">{{ excludeZeroDecimals(data.end) }}</template>
                 </Column>
                 <template #empty>
                   <div>There are no records to show</div>
@@ -466,23 +466,23 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 :value="well.screen_set"
                 responsiveLayout="scroll"
                 tableStyle="min-width: 30rem"
-                >
-                <Column field="from" header="From">
-                  <template #body="{ data }">{{data.item.start}}</template>
-                </Column>
-                <Column field="to" header="To">
-                  <template #body="{ data }">{{data.item.end}}</template>
-                </Column>
-                <Column field="diameter" header="Diameter">
-                  <template #body="{ data }">{{data.item.diameter}}</template>
-                </Column>
-                <Column field="assembly_type" header="Assembly Type">
-                  <template #body="{ data }">{{codeToDescription('screen_assemblies', data.item.assembly_type)}}</template>
-                </Column>
-                <Column field="slot_size" header="Slot Size"/>
+              >
                 <template #empty>
                   <div>There are no records to show</div>
                 </template>
+                <Column field="from" header="From">
+                  <template #body="{ data }">{{ data.start }}</template>
+                </Column>
+                <Column field="to" header="To">
+                  <template #body="{ data }">{{ data.end }}</template>
+                </Column>
+                <Column field="diameter" header="Diameter">
+                  <template #body="{ data }">{{ data.diameter }}</template>
+                </Column>
+                <Column field="assembly_type" header="Assembly Type">
+                  <template #body="{ data }">{{ codeToDescription('screen_assemblies', data.assembly_type) }}</template>
+                </Column>
+                <Column field="slot_size" header="Slot Size"/>
               </DataTable>
             </div>
           </div>

@@ -12,162 +12,162 @@ Licensed under the Apache License, Version 2.0 (the "License");
     limitations under the License.
 */
 <template>
-    <form-subsection title="Well Class" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
-      <responsive-grid v-if="isStaffEdit" :cols="12" :md="[3, 4]" :xl="[2, undefined]">
-        <form-input
-          id="wellTagNumberStaff"
-          label="Well Tag Number"
-          type="text"
-          :placeholder= "$route.params.id"
-          disabled/>
-        <form-input
-          select
-          v-model="wellStatusCodeInput"
-          :options="codes?.well_status_codes"
-          value-field="well_status_code"
-          text-field="description"
-          label="Well Status"
-          placeholder="Select status"
-          :errors="errors['well_status']"
-          id="wellStatusCodeInput"/>
-      </responsive-grid>
-      <responsive-grid :cols="12" :md="4">
-        <div class="flex flex-col form-group" aria-describedby="wellClassInvalidFeedback">
-          <label for="wellClass">Class of Well *</label>
-          <Select
-            id="wellClass"
-            v-model="wellClassInput"
-            :options="codes?.well_classes"
-            optionValue="well_class_code"
-            optionLabel="description"
-            :invalid="errors['well_class'] ? true : false"
-            placeholder="Select class"/>
-          <div id="wellClassInvalidFeedback">
-            <div v-for="(error, index) in errors['well_class']" class="mt-1 text-sm text-red-600" :key="`wellClass error ${index}`">
-              {{ error }}
-            </div>
+  <form-subsection title="Well Class" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
+    <responsive-grid v-if="isStaffEdit" :cols="12" :md="[3, 4]" :xl="[2, undefined]">
+      <form-input
+        id="wellTagNumberStaff"
+        label="Well Tag Number"
+        type="text"
+        :placeholder= "$route.params.id"
+        disabled/>
+      <form-input
+        select
+        v-model="wellStatusCodeInput"
+        :options="codes?.well_status_codes"
+        value-field="well_status_code"
+        text-field="description"
+        label="Well Status"
+        placeholder="Select status"
+        :errors="errors['well_status']"
+        id="wellStatusCodeInput"/>
+    </responsive-grid>
+    <responsive-grid :cols="12" :md="4">
+      <div class="flex flex-col form-group" aria-describedby="wellClassInvalidFeedback">
+        <label for="wellClass">Class of Well *</label>
+        <Select
+          id="wellClass"
+          v-model="wellClassInput"
+          :options="codes?.well_classes"
+          optionValue="well_class_code"
+          optionLabel="description"
+          :invalid="errors['well_class'] ? true : false"
+          placeholder="Select class"/>
+        <div id="wellClassInvalidFeedback">
+          <div v-for="(error, index) in errors['well_class']" class="mt-1 text-sm text-red-600" :key="`wellClass error ${index}`">
+            {{ error }}
           </div>
-        </div>
-        <div class="flex flex-col form-group" aria-describedby="wellSubclassInvalidFeedback">
-          <label for="wellSubclass">Well Subclass</label>
-          <Select
-            id="wellSubclass"
-            v-model="wellSubclassInput"
-            :options="subclasses"
-            optionValue="well_subclass_guid"
-            optionLabel="description"
-            :disabled="wellSubclassDisabled"
-            :invalid="errors['well_subclass'] ? true : false"
-            placeholder="Select subclass"/>
-          <div id="wellSubclassInvalidFeedback">
-            <div v-for="(error, index) in errors['well_subclass']" class="mt-1 text-sm text-red-600" :key="`wellSubclass error ${index}`">
-              {{ error }}
-            </div>
-          </div>
-        </div>
-        <form-input
-          select
-          v-model="intendedWaterUseInput"
-          :options="intendedWaterUseOptions"
-          value-field="intended_water_use_code"
-          text-field="description"
-          label="Intended Water Use *"
-          placeholder="Select intended use"
-          :errors="errors['intended_water_use']"
-          :disabled="intendedWaterUseDisabled"
-          id="intendedWaterUse"/>
-      </responsive-grid>
-      <div class="grid grid-cols-12">
-        <div class="col-span-12 md:col-span-4" v-if="!isStaffEdit && wellActivityType !== 'CON'">
-          <div class="flex flex-col form-group">
-            <label for="wellTagNumberSelect">Well Tag Number (if known)</label>
-            <v-select
-              v-model="wellTagNumberInput"
-              :disabled="wells === null"
-              id="wellTagNumberSelect"
-              :filterable="false"
-              label="well_tag_number"
-              :options="wellTagOptions"
-              @search="onWellTagSearch"
-              ref="wellTagNumber"
-              @search:blur="handleSearchBlur">
-              <template v-slot:no-options>
-                  Search by well tag number or owner name
-              </template>
-              <template v-slot:cell(option)="option">
-                <div>
-                  {{ option.well_tag_number }} ({{ option.owner_full_name }})
-                </div>
-              </template>
-              <template v-slot:cell(selected-option)="option">
-                <div>
-                  {{ option.well_tag_number }}
-                </div>
-              </template>
-            </v-select>
-            <small id="wellTagNumberSelectHint" class="form-text text-muted">
-              *displays a maximum of {{MAX_RESULTS}} results
-            </small>
-          </div>
-        </div>
-        <div class="col-span-12 md:col-span-4">
-          <form-input
-            id="idPlateNumber"
-            :label="wellIdentificationPlateNumberLabel"
-            type="number"
-            v-model="idPlateNumberInput"
-            :errors="errors['identification_plate_number']"/>
-        </div>
-        <div class="col-span-12 md:col-span-4">
-          <form-input
-            id="wellPlateAttached"
-            :label="wellIdentificationPlateAttachedLabel"
-            type="text"
-            v-model="wellPlateAttachedInput"
-            :errors="errors['well_identification_plate_attached']"/>
-        </div>
-        <div class="col-span-12 md:col-span-4" v-if="isStaffEdit">
-          <form-input
-            id="wellPlateAttachedBy"
-            label="Identification Plate Attached By"
-            type="text"
-            v-model="idPlateAttachedByInput"
-            :errors="errors['id_plate_attached_by']"/>
         </div>
       </div>
-      <responsive-grid v-if="isStaffEdit" :cols="12" :md="4">
+      <div class="flex flex-col form-group" aria-describedby="wellSubclassInvalidFeedback">
+        <label for="wellSubclass">Well Subclass</label>
+        <Select
+          id="wellSubclass"
+          v-model="wellSubclassInput"
+          :options="subclasses"
+          optionValue="well_subclass_guid"
+          optionLabel="description"
+          :disabled="wellSubclassDisabled"
+          :invalid="errors['well_subclass'] ? true : false"
+          placeholder="Select subclass"/>
+        <div id="wellSubclassInvalidFeedback">
+          <div v-for="(error, index) in errors['well_subclass']" class="mt-1 text-sm text-red-600" :key="`wellSubclass error ${index}`">
+            {{ error }}
+          </div>
+        </div>
+      </div>
+      <form-input
+        select
+        v-model="intendedWaterUseInput"
+        :options="intendedWaterUseOptions"
+        value-field="intended_water_use_code"
+        text-field="description"
+        label="Intended Water Use *"
+        placeholder="Select intended use"
+        :errors="errors['intended_water_use']"
+        :disabled="intendedWaterUseDisabled"
+        id="intendedWaterUse"/>
+    </responsive-grid>
+    <div class="grid grid-cols-12">
+      <div class="col-span-12 md:col-span-4" v-if="!isStaffEdit && wellActivityType !== 'CON'">
+        <div class="flex flex-col form-group">
+          <label for="wellTagNumberSelect">Well Tag Number (if known)</label>
+          <v-select
+            v-model="wellTagNumberInput"
+            :disabled="wells === null"
+            id="wellTagNumberSelect"
+            :filterable="false"
+            label="well_tag_number"
+            :options="wellTagOptions"
+            @search="onWellTagSearch"
+            ref="wellTagNumber"
+            @search:blur="handleSearchBlur">
+            <template v-slot:no-options>
+                Search by well tag number or owner name
+            </template>
+            <template v-slot:cell(option)="option">
+              <div>
+                {{ option.well_tag_number }} ({{ option.owner_full_name }})
+              </div>
+            </template>
+            <template v-slot:cell(selected-option)="option">
+              <div>
+                {{ option.well_tag_number }}
+              </div>
+            </template>
+          </v-select>
+          <small id="wellTagNumberSelectHint" class="form-text text-muted">
+            *displays a maximum of {{MAX_RESULTS}} results
+          </small>
+        </div>
+      </div>
+      <div class="col-span-12 md:col-span-4">
         <form-input
-          id="waterSupplySystem"
-          label="Water Supply System Name"
+          id="idPlateNumber"
+          :label="wellIdentificationPlateNumberLabel"
+          type="number"
+          v-model="idPlateNumberInput"
+          :errors="errors['identification_plate_number']"/>
+      </div>
+      <div class="col-span-12 md:col-span-4">
+        <form-input
+          id="wellPlateAttached"
+          :label="wellIdentificationPlateAttachedLabel"
           type="text"
-          v-model="waterSupplySystemInput"
-          :errors="errors['water_supply_system_name']"/>
+          v-model="wellPlateAttachedInput"
+          :errors="errors['well_identification_plate_attached']"/>
+      </div>
+      <div class="col-span-12 md:col-span-4" v-if="isStaffEdit">
         <form-input
-          id="waterSupplyWell"
-          label="Water Supply Well Name"
+          id="wellPlateAttachedBy"
+          label="Identification Plate Attached By"
           type="text"
-          v-model="waterSupplyWellInput"
-          :errors="errors['water_supply_system_well_name']"/>
-      </responsive-grid>
-      <responsive-grid v-if="!isStaffEdit" :cols="12" :md="6">
-        <form-input
-          id="workStartDateInput"
-          type="date"
-          :label="startDateOfWorkLabel"
-          placeholder="YYYY-MM-DD"
-          v-model="workStartDateInput"
-          :errors="errors.work_start_date"
-          @input="handleDateInput($event, 'workStartDate')"/>
-        <form-input
-          id="workEndDateInput"
-          type="date"
-          :label="endDateOfWorkLabel"
-          placeholder="YYYY-MM-DD"
-          v-model="workEndDateInput"
-          :errors="errors.work_end_date"
-          @input="handleDateInput($event, 'workEndDate')"/>
-      </responsive-grid>
-    </form-subsection>
+          v-model="idPlateAttachedByInput"
+          :errors="errors['id_plate_attached_by']"/>
+      </div>
+    </div>
+    <responsive-grid v-if="isStaffEdit" :cols="12" :md="4">
+      <form-input
+        id="waterSupplySystem"
+        label="Water Supply System Name"
+        type="text"
+        v-model="waterSupplySystemInput"
+        :errors="errors['water_supply_system_name']"/>
+      <form-input
+        id="waterSupplyWell"
+        label="Water Supply Well Name"
+        type="text"
+        v-model="waterSupplyWellInput"
+        :errors="errors['water_supply_system_well_name']"/>
+    </responsive-grid>
+    <responsive-grid v-if="!isStaffEdit" :cols="12" :md="6">
+      <form-input
+        id="workStartDateInput"
+        type="date"
+        :label="startDateOfWorkLabel"
+        placeholder="YYYY-MM-DD"
+        v-model="workStartDateInput"
+        :errors="errors.work_start_date"
+        @input="handleDateInput($event, 'workStartDate')"/>
+      <form-input
+        id="workEndDateInput"
+        type="date"
+        :label="endDateOfWorkLabel"
+        placeholder="YYYY-MM-DD"
+        v-model="workEndDateInput"
+        :errors="errors.work_end_date"
+        @input="handleDateInput($event, 'workEndDate')"/>
+    </responsive-grid>
+  </form-subsection>
 </template>
 
 <script>
