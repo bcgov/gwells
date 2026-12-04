@@ -217,7 +217,13 @@ export default {
       this.$refs.cancelRemoveBtn.$el.focus()
     },
     casingIsEmpty (casing) {
-      const fieldsToTest = omit(casing, 'length_not_required')
+      // TODO: Figure out how to make from and to not required when checkbox is checked, this didn't work
+      let fieldsToTest
+      if (casing?.length_not_required) {
+        fieldsToTest = omit(casing, ['length_not_required', 'start', 'end'])
+      } else {
+        fieldsToTest = omit(casing, 'length_not_required')
+      }
       return Object.values(fieldsToTest).every((x) => !x)
     }
   },
@@ -240,7 +246,6 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
-    // NOTE: This may cause a race case if casings can be defined after creation
     // When component created, add an initial row of casings.
     if (!this.casings.length) {
       for (let i = 0; i < 3; i++) {

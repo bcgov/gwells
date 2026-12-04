@@ -35,7 +35,7 @@
         </Column>
         <Column field="document_status">
           <template #body="{ data }">
-            <a :href="data.url" :download="data.name" target="_blank">{{ data.item.name }}</a>
+            <a :href="data.url" :download="data.name" target="_blank">{{ data.name }}</a>
           </template>
         </Column>
         <Column field="uploaded_document">

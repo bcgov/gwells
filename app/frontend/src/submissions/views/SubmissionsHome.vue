@@ -63,6 +63,13 @@ governing permissions and limitations under the License. */
                 <h1>Not Found</h1>
                 <p>The page you are looking for was not found.</p>
               </div>
+
+              <div v-else-if="initialLoading" class="ml-20 mr-20 bg-white">
+                <div class="fa-2x text-center">
+                  <i class="fa fa-circle-o-notch fa-spin"></i>
+                </div>
+              </div>
+
               <activity-submission-form
                 v-else
                 ref="activitySubmissionForm"
@@ -146,13 +153,6 @@ export default {
     return {
       compareForm: {},
       submissionStore: null,
-      // event bus; use by emitting events on the events instance eg. this.events.$emit('updated')
-      // events: new Vue({
-      //   el: "activity-submission-form",
-      //   data: {
-      //     isInput: false,
-      //   },
-      // }),
       ...initialState(),
       breadcrumbs: [
         ...(this.errorWellNotFound ? [
@@ -184,7 +184,8 @@ export default {
             active: true
           }
         ] : [])
-      ]
+      ],
+      initialLoading: true
     };
   },
   computed: {
@@ -413,7 +414,6 @@ export default {
             this.$nextTick(() => {
               this.$toast.add({ severity: 'success', summary: 'Success', detail: 'Changes saved.', life: 3000 });
             });
-            // this.events.$emit("well-edited", true);
             this.fetchWellDataForStaffEdit({ reloadPage: false });
             this.wellsStore.resetWellData();
           } else {
@@ -1004,6 +1004,7 @@ export default {
         this.submissionStore.fetchWellTags();
         this.activityType = "CON";
         this.formIsFlat = true;
+        this.initialLoading = false;
       }
       this.fetchFiles();
       // Set initial form fields for comparison with user input changes
@@ -1072,6 +1073,7 @@ export default {
         })
         .finally(() => {
           this.loading = false;
+          this.initialLoading = false;
         });
     },
     confirmLeavePage() {

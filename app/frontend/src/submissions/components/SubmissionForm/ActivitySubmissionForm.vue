@@ -575,9 +575,6 @@ export default {
       type: Object,
       isInput: false
     },
-    // events: {
-    //   type: Vue
-    // },
     sections: {
       type: Object,
       isInput: false

@@ -12,177 +12,176 @@ Licensed under the Apache License, Version 2.0 (the "License");
     limitations under the License.
 */
 <template>
-  <div>
-    <form-subsection title="Geographic Coordinates" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
-      <p>To determine coordinates using a Global Positioning System (GPS), set the datum to North America Datum of 1983 (NAD 83), the current ministry standard for mapping.</p>
-      <p class="bg-amber-300 p-2">The map pin can be placed manually, by clicking, or by dragging on the map. The GPS coordinates will be updated automatically.</p>
-      <div class="grid grid-cols-12">
-        <div class="sm:col-span-12 md:col-span-6">
-          <div class="card p-4 m-1 md:m-1">
-            <div class="grid grid-cols-12">
-              <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                <form-input
-                  id="latitude"
-                  type="text"
-                  label="Latitude"
-                  hint="Decimal degrees"
-                  @input="handleDegreesChange"
-                  v-model.number="degrees.latitude"
-                  :errors="errors['latitude']"/>
-              </div>
-              <div class="col-span-12 sm:col-span-6 lg:col-span-3 lg:col-start-6">
-                <form-input
-                  id="longitude"
-                  type="text"
-                  @input="handleDegreesChange"
-                  label="Longitude"
-                  hint="Decimal degrees"
-                  v-model.number="degrees.longitude"
-                  :errors="errors['longitude']"/>
-              </div>
-            </div>
-          </div>
-          <div class="flex"><p class="p-4 m-0">OR</p></div>
-          <div class="card p-4 mx-1 md:mx-1">
-            <div class="grid grid-cols-12">
-              <div class="col-span-12 md:col-span-6 lg:col-span-6">
-                <div class="mb-2">Latitude</div>
-                <div class="grid grid-cols-3">
-                  <div class="xs:col-span-3 px-2">
-                    <form-input
-                      id="latitudeDeg"
-                      @input="handleDMSChange"
-                      hint="Degrees"
-                      type="text"
-                      v-model.number="dms.lat.deg"
-                      :errors="errors['latitude']"/>
-                  </div>
-                  <div class="xs:col-span-3 px-2">
-                    <form-input
-                      id="latitudeMin"
-                      hint="Minutes"
-                      @input="handleDMSChange"
-                      type="text"
-                      v-model.number="dms.lat.min"
-                      :errors="errors['latitude']"/>
-                  </div>
-                  <div class="xs:col-span-3 px-1">
-                     <form-input
-                      id="latitudeSec"
-                      type="text"
-                      @input="handleDMSChange"
-                      hint="Seconds"
-                      v-model.number="dms.lat.sec"
-                      :errors="errors['latitude']"/>
-                  </div>
-                </div>
-              </div>
-              <div class="col-span-12 md:col-span-6 lg:col-span-6 lg:col-start-7">
-                <div class="flex mb-2">Longitude</div>
-                <div class="grid grid-cols-3">
-                  <div class="xs:col-span-3 px-2">
-                    <form-input
-                      id="longitudeDeg"
-                      type="text"
-                      @input="handleDMSChange"
-                      hint="Degrees"
-                      v-model.number="dms.long.deg"
-                      :errors="errors['longitude']"/>
-                  </div>
-                  <div class="xs:col-span-3 px-2">
-                    <form-input
-                      id="longitudeMin"
-                      type="text"
-                      @input="handleDMSChange"
-                      hint="Minutes"
-                      v-model.number="dms.long.min"
-                      :errors="errors['longitude']"/>
-                  </div>
-                  <div class="xs:col-span-3 px-1">
-                     <form-input
-                      id="longitudeSec"
-                      type="text"
-                      @input="handleDMSChange"
-                      hint="Seconds"
-                      v-model.number="dms.long.sec"
-                      :errors="errors['longitude']"/>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="flex"><p class="p-4 m-0">OR</p></div>
-          <div class="card p-4 mx-1 md:mx-1">
-            <!-- UTM Easting should only allow 6 digits to be entered. -->
-            <!-- UTM Northing should only allow 7 digits to be entered. -->
-            <responsive-grid :cols="12" :sm="4" :lg="4">
+  <form-subsection title="Geographic Coordinates" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
+    <p>To determine coordinates using a Global Positioning System (GPS), set the datum to North America Datum of 1983 (NAD 83), the current ministry standard for mapping.</p>
+    <p class="bg-amber-300 p-2">The map pin can be placed manually, by clicking, or by dragging on the map. The GPS coordinates will be updated automatically.</p>
+    <div class="grid grid-cols-12">
+      <div class="sm:col-span-12 md:col-span-6">
+        <div class="card p-4 m-1 md:m-1">
+          <div class="grid grid-cols-12">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
               <form-input
-                id="utmZone"
-                select
-                :options="utmZones"
-                label="Zone"
-                @input="handleUTMChange"
-                v-model="utm.zone"
-                text-field="name"
-                value-field="value"/>
-              <form-input
-                id="utmEasting"
+                id="latitude"
                 type="text"
-                label="UTM Easting"
-                v-model.number="utm.easting"
-                @input="handleUTMChange"
-                :max="999999"/>
-              <form-input
-                id="utmNorthing"
-                type="text"
-                label="UTM Northing"
-                @input="handleUTMChange"
-                v-model.number="utm.northing"
-                :max="9999999"/>
-            </responsive-grid>
-            <div class="flex" v-if="isStaffEdit">
-              <form-input
-                id="coordinateAcquisitionCode"
-                select
-                :options="codes?.coordinate_acquisition_codes"
-                label="Coordinate Acquisition"
-                v-model="coordinateAcquisitionCodeInput"
-                text-field="description"
-                value-field="code"/>
+                label="Latitude"
+                hint="Decimal degrees"
+                @input="handleDegreesChange"
+                v-model.number="degrees.latitude"
+                :errors="errors['latitude']"/>
             </div>
-          </div>
-          <div class="flex mt-4">
-            <div v-if="validCoordinate === false">
-              <div class="alert alert-danger" role="alert">You have entered an invalid coordinate</div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 lg:col-start-6">
+              <form-input
+                id="longitude"
+                type="text"
+                @input="handleDegreesChange"
+                label="Longitude"
+                hint="Decimal degrees"
+                v-model.number="degrees.longitude"
+                :errors="errors['longitude']"/>
             </div>
           </div>
         </div>
-        <div class="sm:col-span-12 md:col-span-6">
-          <coords-map :latitude="mapLatitude" :longitude="mapLongitude" v-on:coordinate="handleMapCoordinate" :drinking_water="this.drinking_water"/>
+        <div class="flex"><p class="p-4 m-0">OR</p></div>
+        <div class="card p-4 mx-1 md:mx-1">
+          <div class="grid grid-cols-12">
+            <div class="col-span-12 md:col-span-6 lg:col-span-6">
+              <div class="mb-2">Latitude</div>
+              <div class="grid grid-cols-3">
+                <div class="xs:col-span-3 px-2">
+                  <form-input
+                    id="latitudeDeg"
+                    @input="handleDMSChange"
+                    hint="Degrees"
+                    type="text"
+                    v-model.number="dms.lat.deg"
+                    :errors="errors['latitude']"/>
+                </div>
+                <div class="xs:col-span-3 px-2">
+                  <form-input
+                    id="latitudeMin"
+                    hint="Minutes"
+                    @input="handleDMSChange"
+                    type="text"
+                    v-model.number="dms.lat.min"
+                    :errors="errors['latitude']"/>
+                </div>
+                <div class="xs:col-span-3 px-1">
+                    <form-input
+                    id="latitudeSec"
+                    type="text"
+                    @input="handleDMSChange"
+                    hint="Seconds"
+                    v-model.number="dms.lat.sec"
+                    :errors="errors['latitude']"/>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-12 md:col-span-6 lg:col-span-6 lg:col-start-7">
+              <div class="flex mb-2">Longitude</div>
+              <div class="grid grid-cols-3">
+                <div class="xs:col-span-3 px-2">
+                  <form-input
+                    id="longitudeDeg"
+                    type="text"
+                    @input="handleDMSChange"
+                    hint="Degrees"
+                    v-model.number="dms.long.deg"
+                    :errors="errors['longitude']"/>
+                </div>
+                <div class="xs:col-span-3 px-2">
+                  <form-input
+                    id="longitudeMin"
+                    type="text"
+                    @input="handleDMSChange"
+                    hint="Minutes"
+                    v-model.number="dms.long.min"
+                    :errors="errors['longitude']"/>
+                </div>
+                <div class="xs:col-span-3 px-1">
+                    <form-input
+                    id="longitudeSec"
+                    type="text"
+                    @input="handleDMSChange"
+                    hint="Seconds"
+                    v-model.number="dms.long.sec"
+                    :errors="errors['longitude']"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex"><p class="p-4 m-0">OR</p></div>
+        <div class="card p-4 mx-1 md:mx-1">
+          <!-- UTM Easting should only allow 6 digits to be entered. -->
+          <!-- UTM Northing should only allow 7 digits to be entered. -->
+          <responsive-grid :cols="12" :sm="4" :lg="4">
+            <form-input
+              id="utmZone"
+              select
+              :options="utmZones"
+              label="Zone"
+              @input="handleUTMChange"
+              v-model="utm.zone"
+              text-field="name"
+              value-field="value"/>
+            <form-input
+              id="utmEasting"
+              type="text"
+              label="UTM Easting"
+              v-model.number="utm.easting"
+              @input="handleUTMChange"
+              :max="999999"/>
+            <form-input
+              id="utmNorthing"
+              type="text"
+              label="UTM Northing"
+              @input="handleUTMChange"
+              v-model.number="utm.northing"
+              :max="9999999"/>
+          </responsive-grid>
+          <div class="flex" v-if="isStaffEdit">
+            <form-input
+              id="coordinateAcquisitionCode"
+              select
+              :options="codes?.coordinate_acquisition_codes"
+              label="Coordinate Acquisition"
+              v-model="coordinateAcquisitionCodeInput"
+              text-field="description"
+              value-field="code"/>
+          </div>
+        </div>
+        <div class="flex mt-4">
+          <div v-if="validCoordinate === false">
+            <div class="alert alert-danger" role="alert">You have entered an invalid coordinate</div>
+          </div>
         </div>
       </div>
-      <Card>
-        <Dialog
-          v-model:visible="confirmRemoveModalInput"
-          modal
-          :closeOnEscape="false"
-          :closeable="false"
-          header="Confirm Coordinates Change"
-          @show="focusRemoveModal">
-          WARNING, a well capture zone has been delineated based on the existing coordinates. Are you sure you want to update the coordinates? Note: If you select 'Yes, Update' a notification email will be sent to the data managers of the Capture Zones dataset.
-          <template #footer>
-            <Button label="No, Cancel" severity="secondary" @click="confirmRemoveModalInput=false;revertCoords()" ref="cancelRemoveBtn"/>
-            <Button label="Yes, Update" severity="danger" @click="confirmRemoveModalInput=false;confirmCoords()"/>
-          </template>
-        </Dialog>
-      </Card>
-      <!-- Error message when coordinates not entered in at least one of the 3 input groups -->
-      <Message class="mt-4" severity="error" v-if="errorCoordsNotProvided">
-        Must enter geographic coordinates in either decimal degrees, degrees/minutes/seconds, or UTM format.
-      </Message>
-    </form-subsection>
-  </div>
+      <div class="sm:col-span-12 md:col-span-6">
+        <coords-map :latitude="mapLatitude" :longitude="mapLongitude" v-on:coordinate="handleMapCoordinate" :drinking_water="this.drinking_water"/>
+      </div>
+    </div>
+    <Card>
+      <Dialog
+        v-model:visible="confirmRemoveModalInput"
+        modal
+        :closeOnEscape="false"
+        :closeable="false"
+        header="Confirm Coordinates Change"
+        @show="focusRemoveModal">
+        WARNING, a well capture zone has been delineated based on the existing coordinates. Are you sure you want to update the coordinates? Note: If you select 'Yes, Update' a notification email will be sent to the data managers of the Capture Zones dataset.
+        <template #footer>
+          <Button label="No, Cancel" severity="secondary" @click="confirmRemoveModalInput=false;revertCoords()" ref="cancelRemoveBtn"/>
+          <Button label="Yes, Update" severity="danger" @click="confirmRemoveModalInput=false;confirmCoords()"/>
+        </template>
+      </Dialog>
+    </Card>
+    <!-- Error message when coordinates not entered in at least one of the 3 input groups -->
+    <Message class="mt-4" severity="error" v-if="errorCoordsNotProvided">
+      Must enter geographic coordinates in either decimal degrees, degrees/minutes/seconds, or UTM format.
+    </Message>
+  </form-subsection>
 </template>
+
 <script>
 import { useSubmissionStore } from '@/stores/submission'
 
@@ -264,25 +263,15 @@ export default {
       temporaryDeactivateModal: false
     }
   },
-  watch: {
-    latitude () {
-      if (this.latitude) {
-        // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
-        // and East/Northing get populated.
-        this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
-      }
-      // Save original the coords to compare against if user select "No" to the modal
-      this.initialLatitude = this.latitude
-    },
-    longitude () {
-      if (this.longitude) {
-        // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
-        // and East/Northing get populated.
-        this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
-      }
-      // Save original the coords to compare against if user select "No" to the modal
-      this.initialLongitude = this.longitude
+  created () {
+    if (this.latitude || this.longitude) {
+      // If we're loaded with a latitude and longitude, trigger an update so that degree,minute,second
+      // and East/Northing get populated.
+      this.handleMapCoordinate({ lng: Math.abs(this.roundDecimalDegrees(Number(this.longitude))), lat: this.roundDecimalDegrees(Number(this.latitude)) })
     }
+    // Save original the coords to compare against if user select "No" to the modal
+    this.initialLatitude = this.latitude
+    this.initialLongitude = this.longitude
   },
   computed: {
     submissionStore() { return useSubmissionStore() },
