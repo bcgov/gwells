@@ -14,7 +14,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
 <template>
   <form-subsection class="mt-12" title="Activity Reports" :id="id" :hideSave="true">
     <div class="flex">
-      <div>
+      <div class="flex-1">
         <p>
           There {{ filteredSubmissions.length !== 1 ? 'are' : 'is' }} {{ filteredSubmissions.length }} activity {{ filteredSubmissions.length !== 1 ? 'reports' : 'report' }} for well {{ $route.params.id }}.
         </p>

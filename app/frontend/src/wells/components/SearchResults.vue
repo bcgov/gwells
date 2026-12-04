@@ -118,10 +118,10 @@
       </table>
     </div>
     <div class="my-4" v-if="resultCount > 0">
-      <div>Showing {{ currentRecordsCountStart }} to {{ currentRecordsCountEnd }} of {{ resultCount }} {{ resultCount === 1 ? 'record' : 'records'}}.</div>
+      <div>Showing {{ this.offset + 1 }} to {{ Math.min(resultCount, this.offset + this.limit) }} of {{ resultCount }} {{ resultCount === 1 ? 'record' : 'records'}}.</div>
       <search-result-exports class="my-4" :field-data="searchFields" />
     </div>
-    <Paginator class="mt-4" :disabled="isBusy" :totalRecords="resultCount" :rows="limit" @page="changePage($event)"/>
+    <Paginator class="mt-4" :disabled="isBusy" :always-show="false" :totalRecords="resultCount" :rows="limit" @page="changePage($event)"/>
   </div>
 </template>
 
@@ -168,22 +168,6 @@ export default {
     columns () {
       return this.getFilterFields(this.resultColumns)
     },
-    currentPage () {
-      return Math.ceil(this.offset / this.limit) + 1
-    },
-    // currentRecordsCountStart is the starting record number in the table of wells
-    // (e.g. the 1 in 'showing 1 to 10 of 25 records')
-    currentRecordsCountStart () {
-      return (this.currentPage - 1) * this.limit + 1
-    },
-    // currentRecordsCountEnd is the last visible record number in the table of wells
-    // (e.g. the 10 in 'showing 1 to 10 of 25 records')
-    currentRecordsCountEnd () {
-      if (this.results === null) {
-        return 0
-      }
-      return (this.currentPage - 1) * this.limit + this.results.length
-    },
     orderingParam () {
       if (this.orderingDesc) {
         return this.ordering.substr(1)
@@ -215,28 +199,23 @@ export default {
   },
   methods: {
     setLimit (limit) {
-      this.wellsStore.searchLimit = limit
-      this.$emit('limit-changed', limit)
-
+      this.wellsStore.setSearchLimit(limit)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
     changePage (page) {
       const offset = this.limit * (page.page - 1)
-      this.wellsStore.searchOffset = offset
-      this.$emit('page-changed', page)
+      this.wellsStore.setSearchOffset(offset)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
     sortResults ({ param, desc }) {
       const sort = `${desc ? '-' : ''}${param}`
-      this.wellsStore.searchOrdering = sort
-      this.$emit('sort-changed', sort)
+      this.wellsStore.setSearchOrdering(sort)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
     applyFilter ({ id }, values) {
       this.filterParams[id] = values
       const filterGroup = { ...this.searchQueryParams }
-      this.wellsStore.searchResultFilters = filterGroup
-      this.$emit('filter-changed', filterGroup)
+      this.wellsStore.setSearchResultFilters(filterGroup)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
     initFilterParams () {

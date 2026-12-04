@@ -9,7 +9,7 @@
             :value="currentSurveys"
             paginator
             :totalRecords="totalSurveys"
-            :rows="perPage"
+            :rows="5"
           >
             <template #empty>There are no surveys available.</template>
             <template v-slot:cell(survey_page)="row">
@@ -99,30 +99,6 @@ export default {
       surveyToRemove: null,
       form: {},
       errors: {},
-      // TODO: Figure out if this is used anywhere
-      fields: [
-        {
-          key: 'survey_page',
-          label: 'Page',
-          sortable: true
-        },
-        {
-          key: 'survey_introduction_text',
-          label: 'Survey text',
-          sortable: false
-        },
-        {
-          key: 'survey_link',
-          label: 'Link',
-          sortable: false
-        },
-        {
-          key: 'survey_enabled',
-          label: 'Enabled',
-          sortable: true
-        },
-        { key: 'remove', label: 'Remove' }
-      ],
       // this is a list of survey pages that an admin user can create surveys for.
       // Individual pages currently look for a survey with the corresponding letter (not great design).
       // TODO: if adding more survey choices, refactor to use a code table on backend and
@@ -134,9 +110,7 @@ export default {
         w: 'Well Summary',
         u: 'Activity Submissions',
         e: 'Staff Edit'
-      },
-      perPage: 5,
-      currentPage: 1
+      }
     }
   },
   computed: {
