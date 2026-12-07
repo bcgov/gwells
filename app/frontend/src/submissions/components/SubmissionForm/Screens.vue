@@ -289,7 +289,6 @@ export default {
   },
   created () {
     this.submissionStore = useSubmissionStore()
-    // NOTE: This may cause a race case if screens can be defined after creation
     // when component created, add an initial row of screens
     if (!this.screens.length) {
       for (let i = 0; i < 3; i++) {

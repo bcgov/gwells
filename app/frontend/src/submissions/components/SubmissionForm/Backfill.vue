@@ -12,62 +12,60 @@ Licensed under the Apache License, Version 2.0 (the "License");
     limitations under the License.
 */
 <template>
-  <div>
-    <form-subsection title="Surface Seal and Backfill Information" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
-      <responsive-grid :cols="12" :sm="4" :md="3">
-        <form-input
-          label="Surface Seal Material"
-          id="surfaceSealMaterial"
-          select
-          v-model="surfaceSealMaterialInput"
-          :options="codes?.surface_seal_materials"
-          placeholder="Select material"
-          text-field="description"
-          value-field="surface_seal_material_code"
-          :errors="errors['surface_seal_material']"/>
-        <form-input
-          label="Surface Seal Depth (ft)"
-          id="surfaceSealDepth"
-          type="number"
-          v-model="surfaceSealDepthInput"
-          :errors="errors['surface_seal_depth']"/>
-        <form-input
-          label="Surface Seal Thickness (in)"
-          id="surfaceSealThickness"
-          type="number"
-          v-model="surfaceSealThicknessInput"
-          :errors="errors['surface_seal_thickness']"/>
-      </responsive-grid>
-      <responsive-grid :cols="12" :sm="6" :md="4">
-        <form-input
-          label="Surface Seal Method of Installation"
-          id="surfaceSealMethod"
-          select
-          :options="codes?.surface_seal_methods"
-          placeholder="Select method"
-          text-field="description"
-          value-field="surface_seal_method_code"
-          v-model="surfaceSealMethodInput"
-          :errors="errors['surface_seal_method']"/>
-      </responsive-grid>
-    </form-subsection>
-    <fieldset>
-      <legend>Backfill Information</legend>
-      <responsive-grid :cols="12" :sm="4" :md="3">
-        <form-input
-          label="Backfill Material Above Surface Seal"
-          id="backfillAboveSurfaceSeal"
-          v-model="backfillAboveSurfaceSealInput"
-          :errors="errors['backfill_type']"/>
-        <form-input
-          label="Backfill Depth (ft)"
-          id="backfillDepth"
-          type="number"
-          v-model="backfillDepthInput"
-          :errors="errors['backfill_depth']"/>
-      </responsive-grid>
-    </fieldset>
-  </div>
+  <form-subsection title="Surface Seal and Backfill Information" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
+    <responsive-grid :cols="12" :sm="4" :md="3">
+      <form-input
+        label="Surface Seal Material"
+        id="surfaceSealMaterial"
+        select
+        v-model="surfaceSealMaterialInput"
+        :options="codes?.surface_seal_materials"
+        placeholder="Select material"
+        text-field="description"
+        value-field="surface_seal_material_code"
+        :errors="errors['surface_seal_material']"/>
+      <form-input
+        label="Surface Seal Depth (ft)"
+        id="surfaceSealDepth"
+        type="number"
+        v-model="surfaceSealDepthInput"
+        :errors="errors['surface_seal_depth']"/>
+      <form-input
+        label="Surface Seal Thickness (in)"
+        id="surfaceSealThickness"
+        type="number"
+        v-model="surfaceSealThicknessInput"
+        :errors="errors['surface_seal_thickness']"/>
+    </responsive-grid>
+    <responsive-grid :cols="12" :sm="6" :md="4">
+      <form-input
+        label="Surface Seal Method of Installation"
+        id="surfaceSealMethod"
+        select
+        :options="codes?.surface_seal_methods"
+        placeholder="Select method"
+        text-field="description"
+        value-field="surface_seal_method_code"
+        v-model="surfaceSealMethodInput"
+        :errors="errors['surface_seal_method']"/>
+    </responsive-grid>
+  </form-subsection>
+  <fieldset>
+    <legend>Backfill Information</legend>
+    <responsive-grid :cols="12" :sm="4" :md="3">
+      <form-input
+        label="Backfill Material Above Surface Seal"
+        id="backfillAboveSurfaceSeal"
+        v-model="backfillAboveSurfaceSealInput"
+        :errors="errors['backfill_type']"/>
+      <form-input
+        label="Backfill Depth (ft)"
+        id="backfillDepth"
+        type="number"
+        v-model="backfillDepthInput"
+        :errors="errors['backfill_depth']"/>
+    </responsive-grid>
+  </fieldset>
 </template>
 
 <script>
