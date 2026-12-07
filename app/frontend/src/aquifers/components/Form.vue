@@ -27,7 +27,7 @@
         optionLabel="text"
         optionValue="value"
         :disabled="fieldDisabled"
-        @change="statusChanged"
+        @update:modelValue="statusChanged"
         class="w-full col-span-4"/>
       <label for="aquifer-mapping-year">Year of mapping</label>
       <div>
