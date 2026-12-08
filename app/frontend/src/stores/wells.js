@@ -178,7 +178,7 @@ export const useWellsStore = defineStore('wells', {
 		},
 
 		setSearchOffset (payload) {
-			this.searchOffset = payload
+			this.searchOffset = Number(payload)
 		},
 
 		setSearchOrdering (payload) {

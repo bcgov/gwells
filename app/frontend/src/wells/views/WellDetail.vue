@@ -252,10 +252,13 @@ Licensed under the Apache License, Version 2.0 (the "License");
             :value="well.submission_work_dates"
             tableStyle="min-width: 50rem"
             paginator
-            :rows="submissionsPerPage"
+            :rows="5"
             :alwaysShowPaginator="false"
             responsiveLayout="scroll"
           >
+            <template #empty>
+              There has been no activity related to this well.
+            </template>
             <Column
               v-for="field of activity_fields"
               :key="field.key"
@@ -269,9 +272,6 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 </div>
               </template>
             </Column>
-            <template #empty>
-              There has been no activity related to this well.
-            </template>
           </DataTable>
         </fieldset>
 
@@ -604,7 +604,6 @@ import ApiService from '@/common/services/ApiService.js'
 import codeToDescription from '@/common/codeToDescription.js'
 import { TOOLTIP_TEXT } from '@/common/constants.js'
 import { useWellsStore } from '@/stores/wells.js'
-import { booleanToYesNo, excludeZeroDecimals } from '../../common/filters'
 
 export default {
   name: 'WellDetail',
@@ -667,7 +666,6 @@ export default {
           active: true
         }
       ],
-      submissionsPerPage: 5,
       submissionsPage: 1,
       recordLicense: { status: '', number: [] },
       loading: false,
@@ -706,12 +704,6 @@ export default {
     isUnpublished () { return !this.wellsStore.wellRecord?.is_published},
   },
   methods: {
-    booleanToYesNo (value) {
-      return booleanToYesNo(value)
-    },
-    excludeZeroDecimals (value) {
-      return excludeZeroDecimals(value)
-    },
     handlePrint () {
       window.print()
     },

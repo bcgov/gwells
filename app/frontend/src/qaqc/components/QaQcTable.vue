@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="col-start-3 form-inline">
-      Show <Select class="mx-1" v-model="qaqcStore.limit" @input="setLimit($event)" :options="limitOptions" optionLabel="text" optionValue="value" /> results
+      Show <Select class="mx-1" v-model="qaqcStore.limit" @change="setLimit" :options="limitOptions" optionLabel="text" optionValue="value" /> results
     </div>
     <div class="col-span-3 table-responsive">
       <table id="qaqcTable" class="table table-striped" aria-describedby="qaqcTableDesc">
@@ -136,12 +136,13 @@
       </table>
     </div>
     <div class="my-4" v-if="qaqcStore.resultCount > 0">
-      <div>Showing {{ currentRecordsCountStart }} to {{ currentRecordsCountEnd }} of {{ qaqcStore.resultCount }} {{ qaqcStore.resultCount === 1 ? 'record' : 'records'}}.</div>
+      <div>Showing {{ qaqcStore.offset + 1 }} to {{ Math.min(qaqcStore.offset + qaqcStore.limit, qaqcStore.resultCount) }} of {{ qaqcStore.resultCount }} {{ qaqcStore.resultCount === 1 ? 'record' : 'records'}}.</div>
       <qaqc-exports class="my-4" :field-data="searchFields" />
     </div>
-    <Pagination
+    <Paginator
       class="mt-4"
       :disabled="isBusy"
+      :always-show="false"
       :total-rows="qaqcStore.resultCount"
       :rows="qaqcStore.limit"
       @page="changePage($event)"/>
@@ -149,6 +150,7 @@
 </template>
 
 <script>
+import { Paginator } from 'primevue'
 import { TOOLTIP_TEXT } from '@/common/constants.js'
 import QaQcFilters from '@/qaqc/components/QaQcFilters.vue'
 import QaQcExports from '@/qaqc/components/QaQcExports.vue'
@@ -161,6 +163,7 @@ export default {
   components: {
     'qaqc-filters': QaQcFilters,
     'qaqc-exports': QaQcExports,
+    Paginator
   },
   data () {
     return {
@@ -174,9 +177,6 @@ export default {
   },
   computed: {
     qaqcStore () { return useQAQCStore() },
-    currentPage () {
-      return Math.ceil(this.qaqcStore.offset / this.qaqcStore.limit) + 1
-    },
     dateColumn () {
       return this.columns.find(column => column.param === 'create_date')
     },
@@ -185,19 +185,6 @@ export default {
     },
     excludedFilterColumns () {
       return ['latitude', 'longitude']
-    },
-    // currentRecordsCountEnd is the last visible record number in the table of wells
-    // (e.g. the 10 in 'showing 1 to 10 of 25 records')
-    currentRecordsCountEnd () {
-      if (this.qaqcStore.results === null) {
-        return 0
-      }
-      return (this.currentPage - 1) * this.qaqcStore.limit + this.qaqcStore.results.length
-    },
-    // currentRecordsCountStart is the starting record number in the table of wells
-    // (e.g. the 1 in 'showing 1 to 10 of 25 records')
-    currentRecordsCountStart () {
-      return (this.currentPage - 1) * this.qaqcStore.limit + 1
     },
     columnLabels () {
       // Define a mapping for updated labels
@@ -265,10 +252,8 @@ export default {
     }
   },
   methods: {
-    setLimit (limit) {
-      this.qaqcStore.setLimit(limit)
-      this.$emit('limit-changed', limit)
-
+    setLimit (event) {
+      this.qaqcStore.setLimit(event.value)
       this.qaqcStore.search()
     },
     changePage (pageState) {
@@ -276,14 +261,11 @@ export default {
       const offset = this.qaqcStore.limit * (page - 1)
 
       this.qaqcStore.setOffset(offset)
-      this.$emit('page-changed', page)
-
       this.qaqcStore.search()
     },
     sortResults ({ param, desc }) {
       const sort = `${desc ? '-' : ''}${param}`
       this.qaqcStore.setOrdering(sort)
-      this.$emit('sort-changed', sort)
 
       this.qaqcStore.search()
     },
@@ -291,7 +273,6 @@ export default {
       this.filterParams[id] = values
       const filterGroup = { ...this.searchQueryParams }
       this.qaqcStore.setResultFilters(filterGroup)
-      this.$emit('filter-changed', filterGroup)
 
       this.qaqcStore.search()
     },
