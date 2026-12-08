@@ -315,7 +315,7 @@ The webhook secret key value can be modified in Openshift. Under the tools names
 
 7. The frontend and backend will then deploy to the prod environment
 
-#### Steps to generate the export files:
+#### Steps to generate the well export files:
 
 Local:
 
@@ -331,6 +331,8 @@ OpenShift:
 
 2. On the OpenShift website, find the name of the running gwells-backend pod.
 
-3. In your terminal, run `oc debug [pod]`.
+3. In your terminal, run `oc debug [pod]`. This creates a new debug pod running the same code. If you try to export from the initial pod, it runs out of memory and crashes.
 
-4. Run `python3 manage.py export`. The export fails when the pod's terminal is accessed differently, potentially due to resource issues.
+4. Run `python3 manage.py export`.
+
+5. When the export finishes, run `exit` to terminate the debug pod.
