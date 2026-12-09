@@ -16,8 +16,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-public
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:${MINIO_PUBLIC_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_PUBLIC_CONSOLE_PORT:-9001}:9001"
     volumes:
       - ./data-public:/data
     environment:
@@ -36,8 +36,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-private
     ports:
-      - "9100:9000"
-      - "9101:9001"
+      - "127.0.0.1:${MINIO_PRIVATE_PORT:-9100}:9000"
+      - "127.0.0.1:${MINIO_PRIVATE_CONSOLE_PORT:-9101}:9001"
     volumes:
       - ./data-private:/data
     environment:
@@ -62,7 +62,7 @@ services:
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: gwells
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata-volume:/pgdata:z
       - type: bind
@@ -86,13 +86,10 @@ services:
       - db
     platform: linux/x86_64
     image: pramsey/pg_tileserv:20231005
-    env_file:
-      - path: ./.env
-        required: true
     environment:
       DATABASE_URL: "postgres://ftw_reader:${DATABASE_PASSWORD}@${GWELLS_SERVICE_HOST:-db}:${GWELLS_SERVICE_PORT:-5432}/gwells"
     ports:
-      - "7800:7800"
+      - "127.0.0.1:${TILESERV_PORT:-7800}:7800"
     entrypoint: sh -c "sleep 10; /app/pg_tileserv"
     networks:
       - gwells-network
@@ -101,16 +98,15 @@ services:
   #############################################################################################
   frontend:
     image: node:22.23.4
-    container_name: frontend
     profiles: [""]
     working_dir: /app/frontend
     environment:
       DEBUG: "True"
-      VITE_FRONTEND_TILE_URL: "http://localhost:7800"
-      VITE_AXIOS_BASE_URL: "http://localhost:8000/gwells/api/v2/"
+      VITE_FRONTEND_TILE_URL: "http://localhost:${TILESERV_PORT:-7800}"
+      VITE_AXIOS_BASE_URL: "http://localhost:${API_PORT:-8000}/gwells/api/v2/"
     command: /bin/bash -c "cd /frontend && npm install && npm run dev"
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
     volumes:
       - ./app/frontend:/frontend
       - /app/frontend/node_modules/
@@ -120,21 +116,20 @@ services:
       - gwells-network
 
   caddy:
-    container_name: caddy
     profiles: ["caddy"]
     build:
       context: ./app/frontend
       dockerfile: Dockerfile
     environment:
       NODE_ENV: development
-      VITE_FRONTEND_TILE_URL: "http://localhost:8080"
+      VITE_FRONTEND_TILE_URL: "http://localhost:${WEB_PORT:-8080}"
       VITE_AXIOS_BASE_URL: "/gwells/api/v2/"
       PORT: 8080
       LOG_LEVEL: info
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
     volumes: ["./app/frontend/Caddyfile:/etc/caddy/Caddyfile"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      test: ["CMD", "curl", "-f", "http://localhost:${WEB_PORT:-8080}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -153,7 +148,6 @@ services:
     build:
       context: ./app/backend
       dockerfile: ./Dockerfile
-    container_name: backend
     # env_file:
     # - path: ./.env.test
     #   required: false
@@ -187,7 +181,7 @@ services:
       SSO_IDP_HINT: "undefined"
       SSO_PORT: 0
       SSO_REALM: standard
-      SSO_PUBKEY: ${SSO_PUBKEY}
+      SSO_PUBKEY: "${SSO_PUBKEY:-}"
       S3_HOST: minio-public:9000
       S3_PRIVATE_HOST: minio-private:9001
       S3_PRIVATE_BUCKET: gwells
@@ -216,7 +210,7 @@ services:
       timeout: 3s
       retries: 10
       start_period: 20s
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000", "127.0.0.1:${API_DEBUG_PORT:-5678}:5678"]
     depends_on:
       db:
         condition: service_healthy
@@ -228,10 +222,9 @@ services:
   ###                                       Volumes                                         ###
   #############################################################################################
   pgadmin:
-    container_name: gwells-pgadmin
     image: dpage/pgadmin4
     ports:
-      - 5050:80
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
     environment:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
       PGADMIN_DEFAULT_EMAIL: admin@gwells.com
