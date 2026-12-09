@@ -52,7 +52,6 @@ services:
   ###                                       CrunchyDB                                       ###
   #############################################################################################
   db:
-    platform: linux/x86_64
     build:
       context: ./app/database
       dockerfile: ./Dockerfile
@@ -143,7 +142,6 @@ services:
   ###                                       Backend                                         ###
   #############################################################################################
   backend:
-    platform: linux/x86_64
     # working_dir: /backend
     build:
       context: ./app/backend
