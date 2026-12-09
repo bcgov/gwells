@@ -1,0 +1,33 @@
+---
+name: update
+description: Prepares a new worktree of gwells (Django backend, Vue/Vite frontend, PostGIS, pg_tileserv, MinIO) to run beside another checkout on podman.
+---
+
+# Prepare a new gwells worktree
+
+1. If `git merge-base --is-ancestor tags/cw-setup HEAD` fails, bring the setup in:
+   `git cherry-pick $(git merge-base HEAD tags/cw-setup)..tags/cw-setup`
+   (`git cherry-pick --skip` for a commit that is already in).
+2. `cw ports --assign` gives this checkout its own ports and a `COMPOSE_PROJECT_NAME`;
+   `cw ports` shows them. All ports are env vars in `docker-compose.yml` (API_PORT,
+   API_DEBUG_PORT, WEB_PORT, DB_PORT, TILESERV_PORT, MINIO_*_PORT, PGADMIN_PORT).
+3. Values built from ports follow by themselves (`VITE_AXIOS_BASE_URL`,
+   `VITE_FRONTEND_TILE_URL`, `DATABASE_URL` are in `cw.json`'s `local`). Nothing else
+   needs editing. `data-public/` and `data-private/` (MinIO data, git-ignored) are
+   created per checkout.
+4. A new worktree lacks `app/frontend/node_modules` (only needed for
+   `./STARTUP.sh local frontend`: run `npm install` in `app/frontend`). The database
+   is created and filled by the backend container on start (migrate + fixtures).
+   No `.env` file is needed.
+5. Check: `./STARTUP.sh`, `./STARTUP.sh status`, `curl localhost:$API_PORT/gwells/api/v2/config`,
+   `curl localhost:$TILESERV_PORT/`, `curl localhost:$WEB_PORT/`, then the
+   "django unit" suite from `cw.json`.
+6. `cw debug check` until every target is ready. By hand: `podman compose exec backend ls /app/backend`
+   (the debugpy `remoteRoot`), and `podman top` shows `debugpy --listen 0.0.0.0:5678`.
+7. `cw env -- psql "$DATABASE_URL" -c 'select 1'`. `cw env` lists `SSO_PUBKEY` as unset:
+   only needed for JWT-authenticated API calls; tell the person (`cw env set SSO_PUBKEY`).
+   Sign-in uses the shared BC Gov test SSO (no local Keycloak was added).
+8. When done: `cw stop`.
+
+Note: if podman fails with `docker-credential-desktop` not found, run with
+`DOCKER_CONFIG` pointing at a folder holding `{}` as `config.json`.
