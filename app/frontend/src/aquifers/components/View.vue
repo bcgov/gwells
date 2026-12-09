@@ -860,8 +860,8 @@ export default {
     },
     finishSavingFiles () {
       const promises = []
-      if (this.commonStore.uploadFiles.length > 0) {
-        const filePromise = this.commonStore.uploadTheFiles({
+      if (this.commonStore.files.length > 0) {
+        const filePromise = this.commonStore.uploadFiles({
           documentType: 'aquifers',
           recordId: this.id
         }).then(() => {

@@ -24,7 +24,7 @@ export const useCommonStore = defineStore('common', {
 
     // was common/documents.js
     isPrivate: false,
-    uploadFiles: [],
+    files: [],
     filesUploading: false,
     fileUploadErrors: [],
     fileUploadError: false,
@@ -123,11 +123,11 @@ export const useCommonStore = defineStore('common', {
     },
 
     // ---- Documents ----
-    uploadShapefile (payload) {
+    uploadShapefile ({ documentType, recordId }) {
       const file = this.shapefile
       let formData = new FormData()
       formData.append('geometry', file)
-      const url = `${payload.documentType}/${payload.recordId}/geometry`
+      const url = `${documentType}/${recordId}/geometry`
       this.shapefileUploading = true
       return ApiService.post(url, formData)
         .then(() => {
@@ -142,72 +142,86 @@ export const useCommonStore = defineStore('common', {
           throw e
         })
     },
-    uploadTheFiles (payload) {
-      this.filesUploading = true
-      let documentType = payload.documentType
-      let recordId = payload.recordId
-      const files = payload.files || this.uploadFiles
-      const fileNames = payload.fileNames || []
+    // Intended to be an internal-only action
+    _getUploadPromise(documentType, recordId, isPrivate, fileName, fileObj) {
+      return ApiService.presignedPutUrl(
+        documentType,
+        recordId,
+        encodeURIComponent(fileName),
+        isPrivate
+      )
+        .then(response => {
+          let url = response.data.url
+          let objectName = response.data.object_name
 
-      // Driller documents are always private
-      let isPrivate = this.isPrivate
-      if (documentType === 'drillers') {
-        isPrivate = true
-      }
-
-      return files.reduce((previousPromise, file, i) => {
-        return previousPromise.then((results) => {
-          // use override file name if it exists
-          let fileName
-          if (file.file) {
-            fileName = file.file.name
-            isPrivate = file.private
-            file = file.file
-          } else {
-            fileName = fileNames[i] || file.name
+          let options = {
+            headers: {
+              'Content-Type': fileObj.type
+            }
           }
-          return ApiService.presignedPutUrl(
-            documentType,
-            recordId,
-            encodeURIComponent(fileName),
-            isPrivate
-          )
-            .then(response => {
-              let url = response.data.url
-              let objectName = response.data.object_name
 
-              let options = {
-                headers: {
-                  'Content-Type': file.type
-                }
+          return ApiService.fileUpload(url, fileObj, options)
+            .then(() => {
+              console.log('successfully added file: ' + objectName)
+              if (documentType === 'wells') {
+                const fileNameSplit = objectName.split('_')
+                const fileDocumentType = fileNameSplit.length > 2 ? `${fileNameSplit[0]}_${fileNameSplit[1]}` : fileNameSplit[0]
+                ApiService.incrementFileCount(`wells/${recordId}`, fileDocumentType)
               }
-
-              return ApiService.fileUpload(url, file, options)
-                .then(() => {
-                  console.log('successfully added file: ' + objectName)
-                  if (documentType === 'wells') {
-                    const fileNameSplit = objectName.split('_')
-                    const fileDocumentType = fileNameSplit.length > 2 ? `${fileNameSplit[0]}_${fileNameSplit[1]}` : fileNameSplit[0]
-                    ApiService.incrementFileCount(`wells/${recordId}`, fileDocumentType)
-                  }
-                })
-                .catch(error => {
-                  console.log(error)
-                  this.addError(error)
-                  return Promise.reject(error)
-                })
             })
             .catch(error => {
               console.log(error)
               this.addError(error)
+              return Promise.reject(error)
             })
         })
+        .catch(error => {
+          console.log(error)
+          this.addError(error)
+        })
+    },
+    uploadFiles ({ documentType, recordId }) {
+      this.filesUploading = true
+
+      // Driller documents are always private
+      const isPrivate = documentType === 'drillers' || this.isPrivate
+
+      return this.files.reduce((previousPromise, file) => {
+        return previousPromise.then(() => {
+          return this._getUploadPromise(documentType, recordId, isPrivate, file.name, file)
+        })
       }, Promise.resolve())
+    },
+    uploadTheseFiles({ documentType, recordId, files, fileNames}) {
+      this.filesUploading = true
+
+      if (documentType === 'drillers') {
+        throw new Error('This document type must be uploaded via uploadFiles.')
+      }
+
+      return files.reduce((previousPromise, file, i) => {
+        return previousPromise.then(() => {
+          let fileName
+          let isPrivate = this.isPrivate
+          let fileObj = file
+          // use override values if 'file' is a nested object
+          if (file.file) {
+            fileName = file.file.name
+            isPrivate = file.private
+            fileObj = file.file
+          } else {
+            fileName = fileNames[i] || file.name
+          }
+
+          return this._getUploadPromise(documentType, recordId, isPrivate, fileName, fileObj)
+        })
+      }, Promise.resolve())
+
     },
     fileUploadSucceeded () {
       this.filesUploading = false
       this.fileUploadSuccess = true
-      this.uploadFiles = []
+      this.files = []
       this.isPrivate = false
       setTimeout(() => {
         this.fileUploadSuccess = false
@@ -216,11 +230,11 @@ export const useCommonStore = defineStore('common', {
     fileUploadFail () {
       this.filesUploading = true
       this.fileUploadSuccess = false
-      this.uploadFiles = []
+      this.files = []
       this.isPrivate = false
     },
     resetUploadFiles () {
-      this.uploadFiles = []
+      this.files = []
     },
     clearUploadShapeFileMessage () {
       this.shapefileUploadMessage = ''
@@ -256,16 +270,16 @@ export const useCommonStore = defineStore('common', {
     },
     setFiles (payload) {
       if (payload.length > 0) {
-        this.uploadFiles.push(...payload)
+        this.files.push(...payload)
       } else {
-        this.uploadFiles = payload
+        this.files = payload
       }
     },
     setShapefile (payload) {
       this.shapefile = payload
     },
     removeFile (file) {
-      this.uploadFiles = this.uploadFiles.filter(item => item !== file)
+      this.files = this.files.filter(item => item !== file)
     },
     setPrivate (payload) {
       this.isPrivate = payload

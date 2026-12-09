@@ -8,6 +8,7 @@
     <Select
       v-if="select"
       :id="`${id}Input`"
+      :name="id"
       :model-value="modelValue"
       :invalid="validation"
       :options="options"
@@ -23,6 +24,7 @@
     <MultiSelect
       v-else-if="multiselect"
       :id="`${id}Input`"
+      :name="id"
       :model-value="modelValue"
       :invalid="validation"
       :options="options"
@@ -38,6 +40,7 @@
     <InputText
       v-else
       :id="`${id}Input`"
+      :name="id"
       :type="type"
       :max="type === 'date' && '2150-12-31'"
       :invalid="validation"

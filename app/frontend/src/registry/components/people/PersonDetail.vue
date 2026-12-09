@@ -290,12 +290,13 @@
           <div class="mt-4">
             <label>Upload Documents
               <FileUpload
-                v-model="files"
+                mode="basic"
+                :auto="false"
                 multiple
-                plain/>
-              <div class="mt-4" v-if="commonStore.uploadFiles.length > 0">
+              />
+              <div class="mt-4" v-if="commonStore.files.length > 0">
                 <ul>
-                  <li v-for="(f, index) in commonStore.uploadFiles" :key="index">{{f.name}}</li>
+                  <li v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</li>
                 </ul>
               </div>
             </label>
@@ -306,7 +307,7 @@
               :guid="currentDriller.person_guid"/>
           </div>
           <div class="mt-4 flex gap-2">
-            <Button label="Save" type="submit" @click="uploadAttachments()" :disabled="commonStore.uploadFiles.length === 0" />
+            <Button label="Save" type="submit" @click="uploadAttachments()" :disabled="commonStore.files.length === 0" />
             <Button label="Cancel" severity="secondary" @click="cancelUploadAttachments" />
           </div>
         </div>
@@ -385,7 +386,7 @@ export default {
     loading () { return this.registryStore.loading },
     files: {
       get: function () {
-        return this.commonStore.uploadFiles
+        return this.commonStore.files
       },
       set: function (value) {
         this.commonStore.setFiles(value)
@@ -516,8 +517,8 @@ export default {
       this.commonStore.setFiles([])
     },
     uploadAttachments () {
-      if (this.commonStore.uploadFiles.length > 0) {
-        this.commonStore.uploadTheFiles({
+      if (this.commonStore.files.length > 0) {
+        this.commonStore.uploadFiles({
           documentType: 'drillers',
           recordId: this.currentDriller.person_guid
         }).then(() => {

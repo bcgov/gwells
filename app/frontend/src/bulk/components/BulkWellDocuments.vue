@@ -54,7 +54,7 @@
               </li>
               <li :class="{active: keyedActiveStep === 'two'}">
                 Click “Submit” to upload the
-                <plural :count="commonStore.uploadFiles.length">
+                <plural :count="commonStore.files.length">
                   <template #zero>
                     documents
                   </template>
@@ -85,21 +85,18 @@
               <h4>Documents</h4>
               <div class="mb-3 flex items-center">
                 <FileUpload
-                  ref="fileUpload"
-                  name="files[]"
+                  name="files"
                   mode="basic"
-                  :showUploadButton="false"
-                  :showCancelButton="false"
                   :disabled="isSaving"
-                  auto
+                  :auto="false"
                   @select="filesPicked($event.files)"
                   class="mr-4"
                 />
                 <Checkbox v-model="privateDocument" :disabled="isSaving" binary class="mr-3"/>Are these documents private?
               </div>
               <DataTable
-                v-if="commonStore.uploadFiles.length > 0"
-                :value="commonStore.uploadFiles"
+                v-if="commonStore.files.length > 0"
+                :value="commonStore.files"
                 stripedRows
               >
                 <Column header="" class="max-w-16">
@@ -142,7 +139,7 @@
                 </p>
               </Message>
               <DataTable
-                v-if="commonStore.uploadFiles.length > 0"
+                v-if="commonStore.files.length > 0"
                 :value="wellTableData"
                 stripedRows
               >
@@ -260,7 +257,7 @@ export default {
     wellDocuments () {
       const docs = {}
 
-      this.commonStore.uploadFiles.forEach((file) => {
+      this.commonStore.files.forEach((file) => {
         const wellTagNumber = this.parseWellIdFromFileName(file.name)
         if (wellTagNumber) {
           docs[wellTagNumber] = docs[wellTagNumber] || []
@@ -334,7 +331,7 @@ export default {
       return true
     },
     keyedActiveStep () {
-      if (this.commonStore.uploadFiles.length === 0) {
+      if (this.commonStore.files.length === 0) {
         return 'one'
       }
 
@@ -342,7 +339,7 @@ export default {
     }
   },
   watch: {
-    uploadFiles () {
+    'commonStore.files' () {
       const wellTagNumbers = Object.keys(this.wellDocuments).map((id) => parseInt(id, 10))
 
       this.checkWellTagNumbers(wellTagNumbers)
@@ -386,7 +383,9 @@ export default {
 
           const fileNames = files.map((file) => this.fileNameWithoutPrefix(file.name))
 
-          return this.commonStore.uploadTheFiles({
+          // NOTE: There isn't much of a reason to get and set the commonStore files
+          // because this component only uploads its own list
+          return this.commonStore.uploadTheseFiles({
             documentType: 'wells',
             recordId: wellTagNumber,
             files,
@@ -491,7 +490,7 @@ export default {
     },
     filesPicked (files) {
       // Only setFiles when files > 0 because setFiles will empty the
-      // uploadFiles collection if sent an empty array.
+      // files collection if sent an empty array.
       console.log(files)
 
       if (files.length > 0) {
