@@ -7,7 +7,7 @@ ENV PATH="/usr/bin/python3:${PATH}"
 WORKDIR /app/backend
 
 RUN python3 -m pip install --upgrade pip
-RUN python3 -m pip install ptvsd
+RUN python3 -m pip install ptvsd debugpy
 RUN python3 -m pip install 'setuptools<58.0'
 
 COPY --chown=1001:0 . /app/backend

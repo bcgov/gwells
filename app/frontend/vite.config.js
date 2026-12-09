@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   server: {
-    port: 8080,
+    port: Number(process.env.VITE_PORT) || 8080,
     strictPort: true,
     host: true,
     allowedHosts: [
@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   preview: {
-    port: 8080,
+    port: Number(process.env.VITE_PORT) || 8080,
     strictPort: true,
     host: true,
     allowedHosts: [
