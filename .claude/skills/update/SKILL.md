@@ -23,7 +23,9 @@ description: Prepares a new worktree of gwells (Django backend, Vue/Vite fronten
    `curl localhost:$TILESERV_PORT/`, `curl localhost:$WEB_PORT/`, then the
    "django unit" suite from `cw.json`.
 6. `cw debug check` until every target is ready. By hand: `podman compose exec backend ls /app/backend`
-   (the debugpy `remoteRoot`), and `podman top` shows `debugpy --listen 0.0.0.0:5678`.
+   (the debugpy `remoteRoot`), and `podman top` shows `debugpy --listen 127.0.0.1:5679` behind `debugpy_gate.py` on 5678
+   (the gate drops clients that send nothing, because debugpy stops accepting clients after one
+   such connection, e.g. a port check). Frontend `webRoot` is `app/frontend` (Vite serves `/src/...`).
 7. `cw env -- psql "$DATABASE_URL" -c 'select 1'`. `cw env` lists no unset names.
    Sign-in uses the local Keycloak (realm `standard`, client `gwells-4121`, from
    `.cw/keycloak/realm.json`, on `$KEYCLOAK_PORT`). The backend takes its public key
