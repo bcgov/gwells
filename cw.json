@@ -26,9 +26,11 @@
   "start": "./STARTUP.sh",
   "stop": "./STARTUP.sh stop",
   "services": [
-    {"name": "backend", "dir": "app/backend", "container": "backend", "links": [
+    {"name": "backend", "dir": "app/backend", "container": "backend", "local": "./STARTUP.sh local backend", "links": [
       {"name": "api docs", "where": "container", "url": "http://localhost:$API_PORT/gwells/api/v2/"},
-      {"name": "admin", "where": "container", "url": "http://localhost:$API_PORT/gwells/admin/"}
+      {"name": "api docs", "where": "local", "url": "http://localhost:$API_PORT/gwells/api/v2/"},
+      {"name": "admin", "where": "container", "url": "http://localhost:$API_PORT/gwells/admin/"},
+      {"name": "admin", "where": "local", "url": "http://localhost:$API_PORT/gwells/admin/"}
     ]},
     {"name": "frontend", "dir": "app/frontend", "container": "frontend", "local": "./STARTUP.sh local frontend", "links": [
       {"name": "app", "where": "container", "url": "http://localhost:$WEB_PORT/gwells/"},
@@ -55,7 +57,7 @@
     {"name": "api tests (needs everything up)", "local": "cd tests/api-tests && ./local_run_all.sh"}
   ],
   "debug": [
-    {"name": "backend", "where": "container", "service": "backend", "dap": {"type": "python", "request": "attach", "connect": {"host": "127.0.0.1", "port": "$API_DEBUG_PORT"}, "pathMappings": [{"localRoot": "${workspaceFolder}/app/backend", "remoteRoot": "/app/backend"}]}},
+    {"name": "backend", "where": "local", "service": "backend", "dap": {"type": "python", "request": "attach", "connect": {"host": "127.0.0.1", "port": "$API_DEBUG_PORT"}}},    {"name": "backend", "where": "container", "service": "backend", "dap": {"type": "python", "request": "attach", "connect": {"host": "127.0.0.1", "port": "$API_DEBUG_PORT"}, "pathMappings": [{"localRoot": "${workspaceFolder}/app/backend", "remoteRoot": "/app/backend"}]}},
     {"name": "frontend", "where": "browser", "dap": {"type": "pwa-chrome", "request": "launch", "url": "http://localhost:$WEB_PORT/gwells/", "webRoot": "${workspaceFolder}/app/frontend"}}
   ],
   "databases": [{"name": "gwells", "url": "$DATABASE_URL"}]
