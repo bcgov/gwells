@@ -56,7 +56,7 @@
   ],
   "debug": [
     {"name": "backend", "where": "container", "service": "backend", "dap": {"type": "python", "request": "attach", "connect": {"host": "127.0.0.1", "port": "$API_DEBUG_PORT"}, "pathMappings": [{"localRoot": "${workspaceFolder}/app/backend", "remoteRoot": "/app/backend"}]}},
-    {"name": "frontend", "where": "browser", "dap": {"type": "pwa-chrome", "request": "launch", "url": "http://localhost:$WEB_PORT", "webRoot": "${workspaceFolder}/app/frontend/src"}}
+    {"name": "frontend", "where": "browser", "dap": {"type": "pwa-chrome", "request": "launch", "url": "http://localhost:$WEB_PORT/gwells/", "webRoot": "${workspaceFolder}/app/frontend"}}
   ],
   "databases": [{"name": "gwells", "url": "$DATABASE_URL"}]
 }
