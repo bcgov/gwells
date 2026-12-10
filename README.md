@@ -141,32 +141,19 @@ If you're encountering any issues with the build, ensure that your VPN is connec
 
 ### Running GWELLS in Debug Mode
 
-Ensure you have a `launch.json` file in the `.vscode` directory.
+The backend container runs Django under [debugpy](https://github.com/microsoft/debugpy), listening on `localhost:5678` (`API_DEBUG_PORT`). `.vscode/launch.json` has ready-made configurations; VS Code will offer the recommended Python/debugpy extensions from `.vscode/extensions.json`.
 
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Remote Django App",
-      "type": "python",
-      "request": "attach",
-      "pathMappings": [
-        {
-          "localRoot": "${workspaceFolder}/app/backend",
-          "remoteRoot": "/app/backend"
-        }
-      ],
-      "port": 3000,
-      "host": "localhost"
-    }
-  ]
-}
-```
+1. Start the stack: `./STARTUP.sh`
+2. In VS Code, open **Run and Debug** and pick one:
+   - **Backend: attach (container)**: breakpoints in `app/backend` while the backend runs in its container.
+   - **Backend: attach (./STARTUP.sh local backend)**: the same, when the backend runs on your machine instead (`./STARTUP.sh setup-backend` once, then `./STARTUP.sh local backend`).
+   - **Frontend: Chrome**: opens `http://localhost:8080/gwells/` with breakpoints in `app/frontend/src`.
+   - **Full stack**: the container backend and Chrome together.
+3. Press `F5`.
 
-In VS Code, press `F5` or go to **Run > Start Debugging** to run in debug mode.
+The backend runs with `--noreload`, so after editing backend code re-run `./STARTUP.sh` (the image rebuild takes a few seconds) and attach again. Frontend edits hot-reload.
 
-You can now add breakpoints within GWELLS - [more information about debugging in VS Code here.](https://code.visualstudio.com/docs/editor/debugging)
+If you changed `API_DEBUG_PORT` or `WEB_PORT`, update the ports in `launch.json` to match. [More about debugging in VS Code.](https://code.visualstudio.com/docs/editor/debugging)
 
 ### Connecting to PGAdmin
 
