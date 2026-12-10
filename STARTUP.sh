@@ -22,6 +22,7 @@ export MINIO_PUBLIC_CONSOLE_PORT="${MINIO_PUBLIC_CONSOLE_PORT:-9001}"
 export MINIO_PRIVATE_PORT="${MINIO_PRIVATE_PORT:-9100}"
 export MINIO_PRIVATE_CONSOLE_PORT="${MINIO_PRIVATE_CONSOLE_PORT:-9101}"
 export PGADMIN_PORT="${PGADMIN_PORT:-5050}"
+export KEYCLOAK_PORT="${KEYCLOAK_PORT:-8081}"
 export DATABASE_USER="${DATABASE_USER:-gwells}"
 export DATABASE_PASSWORD="${DATABASE_PASSWORD:-gwells}"
 export MINIO_ROOT_USER="${MINIO_ROOT_USER:-minioadmin}"
@@ -31,7 +32,7 @@ export VITE_AXIOS_BASE_URL="${VITE_AXIOS_BASE_URL:-http://localhost:$API_PORT/gw
 export VITE_FRONTEND_TILE_URL="${VITE_FRONTEND_TILE_URL:-http://localhost:$TILESERV_PORT}"
 
 # Services started by default; pgadmin and caddy are not needed to run the app.
-SERVICES="db minio-public minio-private tileserv backend frontend"
+SERVICES="db minio-public minio-private tileserv keycloak backend frontend"
 
 wait_for() { # name url
   printf 'waiting for %s ' "$1"
@@ -51,6 +52,7 @@ case "${1:-start}" in
     podman compose up -d --build $SERVICES
     wait_for backend "http://localhost:$API_PORT/gwells/api/v2/config"
     wait_for tileserv "http://localhost:$TILESERV_PORT/"
+    wait_for keycloak "http://localhost:$KEYCLOAK_PORT/realms/standard"
     wait_for frontend "http://localhost:$WEB_PORT/"
     ;;
   local)
