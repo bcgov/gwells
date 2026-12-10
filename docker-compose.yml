@@ -128,7 +128,7 @@ services:
     ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
     volumes: ["./app/frontend/Caddyfile:/etc/caddy/Caddyfile"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${WEB_PORT:-8080}"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -220,7 +220,7 @@ services:
   ###                                       Volumes                                         ###
   #############################################################################################
   pgadmin:
-    image: dpage/pgadmin4
+    image: dpage/pgadmin4:9.9
     ports:
       - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
     environment:
