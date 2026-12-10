@@ -75,7 +75,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
               <div class="flex flex-col gap-2 mt-1 mb-0" :aria-describedby="`attachmentLabelInvalidFeedback${index}`">
                 <Select
                   :id="'attachmentLabel_' + index"
-                  @update:modelValue="setFileName(index)"
+                  @change="setFileName(index)"
                   v-model="attachment.document_code"
                   :options="WELL_TAGS"
                   optionValue="value"
@@ -94,12 +94,10 @@ Licensed under the Apache License, Version 2.0 (the "License");
             </td>
             <td>
               <!-- File Upload -->
-                <!-- The accept prop will need to be changed but the documentation is super unhelpful -->
               <FileUpload
-                @select="setFileName(index)"
-                accept=".jpg, .png, .jpeg, .pdf, .docx, .csv"
+                @select="setFile($event, index)"
+                accept=".jpg,.png,.jpeg,.pdf,.docx,.csv"
                 class="mt-1 mb-0"
-                v-model="attachment.file"
                 mode="basic"
                 :auto="false"/>
             </td>
@@ -227,7 +225,7 @@ export default {
   watch: {
     computedAttachments: {
       deep: true,
-      handler: function (newAttachments, oldAttachments) {
+      handler: function (newAttachments) {
         let jsonNewAttachments = newAttachments
         // We have at least one new attachment
         if (jsonNewAttachments[0].file) {
@@ -259,25 +257,25 @@ export default {
           })
       }
     },
+    setFile(event, index) {
+      this.attachmentsData[index].file = event.files[0]
+      this.setFileName(index)
+    },
     /**
      * @desc Updated the filename of an upload object if the user has filled in all the fields
      * @param {number} index of the item being modified
      */
     setFileName (index) {
-      try {
-        let file_name = null
-        let WTN = this.wellTagNumber ? `WTN ${this.wellTagNumber}_` : ''
-        let entry = this.attachmentsData[index]
-        if (entry.document_code &&
-            entry.upload_date &&
-            entry.file) {
-          file_name = `${WTN}${entry.document_code}_${entry.upload_date}.${entry.file.name.split('.')[1]}`
-        }
-        this.attachmentsData[index].file_name = file_name
-        if (this.attachmentsData[index].file_name !== null) { this.$emit('setFormValueChanged') }
-      } catch (ex) {
-        console.log(ex)
+      let file_name = null
+      const WTN = this.wellTagNumber ? `WTN ${this.wellTagNumber}_` : ''
+      const entry = this.attachmentsData[index]
+      if (entry.document_code &&
+          entry.upload_date &&
+          entry.file) {
+        file_name = `${WTN}${entry.document_code}_${entry.upload_date}.${entry.file.name.split('.')[1]}`
       }
+      this.attachmentsData[index].file_name = file_name
+      if (this.attachmentsData[index].file_name !== null) { this.$emit('setFormValueChanged') }
     },
     callLongFormLabel (label) {
       return getLongFormLabel(label)
