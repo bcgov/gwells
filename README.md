@@ -229,6 +229,42 @@ Our production and staging environments run on an OpenShift container platform c
 
 ![GWELLS container diagram](pics/container_diagram.png)
 
+### Local containers
+
+What `docker-compose.yml` runs. `./STARTUP.sh` starts everything except the optional `caddy` and `pgadmin`.
+
+```mermaid
+flowchart LR
+  browser([Browser])
+
+  subgraph gwells-network
+    frontend["frontend<br/>Vite dev server, bind-mounts app/frontend<br/>:8080"]
+    caddy["caddy (optional, profile caddy)<br/>production build of the Vue app<br/>:8080"]
+    backend["backend<br/>Django REST API + admin, debugpy<br/>:8000, debug :5678"]
+    db[("db<br/>PostgreSQL 14 + PostGIS<br/>:5432")]
+    tileserv["tileserv<br/>pg_tileserv vector map tiles<br/>:7800"]
+    minioPub[("minio-public<br/>public documents (S3)<br/>:9000, console :9001")]
+    minioPriv[("minio-private<br/>private documents (S3)<br/>:9100, console :9101")]
+    keycloak["keycloak<br/>local sign-in, realm standard<br/>:8081"]
+    pgadmin["pgadmin (optional)<br/>:5050"]
+  end
+
+  browser -->|app| frontend
+  browser -.->|app| caddy
+  browser -->|/gwells/api/v2| backend
+  browser -->|map tiles| tileserv
+  browser -->|sign in| keycloak
+
+  caddy -.->|proxies API| backend
+  caddy -.->|proxies tiles| tileserv
+  backend -->|Django ORM| db
+  backend -->|documents| minioPub
+  backend -->|documents| minioPriv
+  backend -.->|realm public key at startup| keycloak
+  tileserv -->|ftw_reader| db
+  pgadmin --> db
+```
+
 ## Contributing
 
 Government employees, the public and members of the private sector are encouraged to contribute. Please read and follow our [Code of Conduct](https://github.com/bcgov/gwells/blob/master/CODE_OF_CONDUCT.md).
