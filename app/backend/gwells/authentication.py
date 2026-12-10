@@ -13,7 +13,7 @@
 """
 import jwt
 
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -93,7 +93,7 @@ class JwtOidcAuthentication(JWTTokenUserAuthentication):
         else:
             auth_time = payload.get('auth_time')
             if auth_time:
-                auth_time = datetime.fromtimestamp(auth_time, tz=timezone.utc)
+                auth_time = datetime.fromtimestamp(auth_time, tz=dt_timezone.utc)
 
         # Get or create a user with the keycloak ID (if Silver) or {guid}@{idp} (if Gold).
         try:
