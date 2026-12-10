@@ -29,31 +29,54 @@ Rules to keep it that way:
 - **Clean up in the same `RUN` that creates the files** (e.g. `rm -rf /var/lib/apt/lists/*`); deleting them in a later layer doesn't shrink the image.
 - **Pick up base image security updates on purpose:** `podman compose build --pull --no-cache`.
 
+## Measured on OpenShift
+
+Tried in `aaf06a-test` (Silver, OpenShift 4.18, Docker-strategy binary builds, 500m CPU) on 2026-12-09:
+
+| Build | Time |
+|---|---|
+| Backend, current Dockerfile | 132 s |
+| Backend again after a one-line code change | 153 s (no cached layers) |
+| Backend with cache mounts, run twice | 129 s / 130 s (same 139 pip downloads both times) |
+| Backend dependency image (Tier 3) | 177 s, once per `requirements.txt` change |
+| Backend app image on top of it, after a code change | 19-20 s |
+| Frontend, current Dockerfile (`npm ci`) | 59 s |
+
+The current backend image is 337 MB (compressed). OpenShift reuses no layers between builds, so a layer order only saves time locally.
+
 ## Proposed: cache mounts (BuildKit / buildah)
 
-Let a dependency change reuse already-downloaded or built packages instead of fetching everything again; this matters most for GDAL, which compiles from source:
+Let a dependency change reuse already-downloaded or built packages instead of fetching everything again:
 
 ```dockerfile
 RUN --mount=type=cache,target=/root/.cache/pip pip install -r /tmp/requirements.txt
 RUN --mount=type=cache,target=/root/.npm npm ci
 ```
 
-And fold the permission fix into the copy, removing the `chmod -R` layer that duplicates the code layer:
+- **Locally (podman/Docker):** this helps.
+- **On OpenShift:** the builder accepts the syntax but each build pod starts empty, so it gains nothing there.
 
-```dockerfile
-COPY --chown=1001:0 --chmod=775 . /app/backend
-```
+**Don't** replace the `chmod -R` layer with `COPY --chown=1001:0 --chmod=775`.
+- It builds, but `--chmod` only applies to the copied files, so `/app/backend` itself stays `drwxr-xr-x` because `WORKDIR` created it.
+- OpenShift's random user (group 0) then can't create files there.
 
-**Before adopting:** both need a newer Dockerfile syntax. Podman and Docker (BuildKit) handle it, but the OpenShift `Docker` strategy builds in `openshift/*.bc.yaml` must be checked first. An older buildah fails the build rather than ignoring the flag.
+## Proposed: dependency base images (biggest win on OpenShift)
 
-## Proposed: dependency base images for OpenShift/CI
+Split the backend into two images:
 
-OpenShift starts every build from scratch with no layer cache, so every PR build reinstalls the OS packages and all Python/npm dependencies.
+- **`Dockerfile.deps`:** today's build stage plus the runtime OS packages and `/opt/venv`, and nothing else.
+  - Its build context is only `requirements.txt`.
+  - Tag it with a hash of `Dockerfile.deps` + `requirements.txt` (e.g. `gwells-backend-deps:c2a2717a39a4`).
+  - Build it only when that tag doesn't exist yet.
+- **`Dockerfile`:** `ARG DEPS_IMAGE` / `FROM ${DEPS_IMAGE}`, then copy the code, set permissions, `USER 1001`.
+  - In a BuildConfig, set `dockerStrategy.from` to the deps `ImageStreamTag`; OpenShift replaces the `FROM` with it.
+  - Locally, pass `--build-arg DEPS_IMAGE=...`.
 
-- Build `gwells-backend-deps` and `gwells-frontend-deps` only when `requirements.txt` or `package-lock.json` changes, tagged with a hash of that file, and push them to the ImageStream.
-- The app Dockerfiles then start `FROM gwells-backend-deps:<hash>` and only copy code.
-- Payoff: CI builds go from minutes to seconds.
-- Cost: changes to `Jenkinsfile.ocp4` and the BuildConfigs, plus pruning old `-deps` tags.
+Measured result: code-only backend builds drop from about 150 s to about 20 s. The same split would work for the frontend's `node_modules`, but `npm ci` already takes only about 5 s of its 59 s build, so it isn't worth it.
+
+Cost:
+- Whatever runs the builds has to compute the hash, build the deps image when it's missing, and prune old deps tags.
+- Two Dockerfiles to keep in sync for the backend.
 
 ## Proposed: live reload in local containers
 
