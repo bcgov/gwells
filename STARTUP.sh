@@ -2,6 +2,8 @@
 # Start gwells in podman containers. See cw.json for ports and local values.
 #   ./STARTUP.sh                  start everything in containers
 #   ./STARTUP.sh local frontend   run the frontend on this machine
+#   ./STARTUP.sh setup-backend    once: the backend's Python environment (macOS, needs brew gdal)
+#   ./STARTUP.sh local backend    run the backend on this machine, debugger listening
 #   ./STARTUP.sh stop             stop this checkout's containers (data stays)
 #   ./STARTUP.sh status           show what is running
 set -e
@@ -64,11 +66,58 @@ case "${1:-start}" in
         export VITE_PORT="$WEB_PORT"
         exec npm run dev
         ;;
+      backend)
+        # needs GDAL (brew install gdal) and the venv from ./STARTUP.sh setup-backend;
+        # the database and MinIO run in containers, filled by an earlier ./STARTUP.sh
+        podman compose stop backend >/dev/null 2>&1 || true
+        cd app/backend
+        [ -x .venv/bin/python ] || { echo "run ./STARTUP.sh setup-backend first" >&2; exit 1; }
+        LIBS="$(dirname "$(dirname "$(command -v gdal-config)")")/lib"
+        export CUSTOM_GDAL_GEOS=True
+        export GDAL_LIBRARY_PATH="$LIBS/libgdal.dylib"
+        export GEOS_LIBRARY_PATH="$LIBS/libgeos_c.dylib"
+        export ENVIRONMENT=local APP_CONTEXT_ROOT=gwells CSRF_COOKIE_SECURE=false SESSION_COOKIE_SECURE=false
+        export DJANGO_ADMIN_URL=admin DJANGO_DEBUG=True DJANGO_SECRET_KEY=secret PYTHONUNBUFFERED=1
+        export ENABLE_ADDITIONAL_DOCUMENTS=True ENABLE_AQUIFERS_SEARCH=True LOCAL=true
+        export DATABASE_NAME=gwells DATABASE_SERVICE_NAME=localhost DATABASE_PORT="$DB_PORT"
+        export SSO_AUDIENCE=gwells-4121 SSO_CLIENT=gwells-4121 SSO_REALM=standard SSO_PORT=0
+        export SSO_TEST_AUDIENCE=gwells-api-tests-4820 SSO_TEST_CLIENT=gwells-api-tests-4820
+        export SSO_IDP_HINT=undefined
+        export SSO_AUTH_HOST="${SSO_AUTH_HOST:-http://localhost:$KEYCLOAK_PORT}"
+        export SSO_PUBKEY="${SSO_PUBKEY:-$(sed -n 's/.*SSO_PUBKEY: "\${SSO_PUBKEY:-\(.*\)}"/\1/p' ../../docker-compose.yml)}"
+        export S3_HOST="localhost:$MINIO_PUBLIC_PORT" S3_PRIVATE_HOST="localhost:$MINIO_PRIVATE_CONSOLE_PORT"
+        export S3_PRIVATE_BUCKET=gwells S3_PRIVATE_ROOT_BUCKET=gwells S3_PRIVATE_WELL_BUCKET=well-docs
+        export S3_PRIVATE_AQUIFER_BUCKET=aquifer-docs S3_PRIVATE_REGISTRANT_BUCKET=driller-docs
+        export S3_PUBLIC_ACCESS_KEY="$MINIO_ROOT_USER" S3_PUBLIC_SECRET_KEY="$MINIO_ROOT_PASSWORD"
+        export S3_AQUIFER_BUCKET=aquifer-docs S3_REGISTRANT_BUCKET=driller-docs S3_ROOT_BUCKET=gwells
+        export S3_WELL_BUCKET=well-docs S3_WELL_EXPORT_BUCKET=gwells S3_USE_SECURE=0
+        export EMAIL_NOTIFICATION_RECIPIENT=sustainment.team@gov.bc.ca
+        export GEOCODER_ADDRESS_API_BASE='https://geocoder.api.gov.bc.ca/addresses.json?'
+        # debugpy stops accepting clients after a connection that sends nothing, so a
+        # gate on the debug port hides it from port checks (see app/backend/debugpy_gate.py)
+        .venv/bin/python debugpy_gate.py "$API_DEBUG_PORT" "$((API_DEBUG_PORT + 1000))" &
+        trap 'kill $! 2>/dev/null' EXIT
+        .venv/bin/python -m debugpy --listen "127.0.0.1:$((API_DEBUG_PORT + 1000))" \
+          manage.py runserver "0.0.0.0:$API_PORT" --noreload
+        ;;
       *)
-        echo "usage: $0 local frontend (the backend needs GDAL and runs in its container only)" >&2
+        echo "usage: $0 local frontend|backend" >&2
         exit 2
         ;;
     esac
+    ;;
+  setup-backend)
+    # the backend's Python environment on this machine: needs GDAL (brew install gdal)
+    command -v gdal-config >/dev/null || { echo "install GDAL first: brew install gdal" >&2; exit 1; }
+    cd app/backend
+    uv venv --python cpython-3.11-macos-aarch64 --managed-python .venv
+    grep -vi '^gdal==' requirements.txt > .venv/requirements-nogdal.txt
+    uv pip install --python .venv/bin/python -r .venv/requirements-nogdal.txt debugpy "setuptools<70" wheel numpy
+    SDK="$(xcrun --show-sdk-path)"
+    GDAL_CONFIG="$(command -v gdal-config)" CXXFLAGS="-isysroot $SDK -stdlib=libc++ -std=c++17" \
+      CPLUS_INCLUDE_PATH="$SDK/usr/include/c++/v1" \
+      uv pip install --python .venv/bin/python --no-build-isolation "gdal==$(gdal-config --version)"
+    .venv/bin/python -c "from osgeo import ogr; print('backend environment ready')"
     ;;
   stop)
     # all profiles, so one-off and optional services (caddy, pgadmin) stop too
@@ -78,7 +127,7 @@ case "${1:-start}" in
     podman compose --profile "*" ps
     ;;
   *)
-    echo "usage: $0 [local <service>|stop|status]" >&2
+    echo "usage: $0 [local <service>|setup-backend|stop|status]" >&2
     exit 2
     ;;
 esac
