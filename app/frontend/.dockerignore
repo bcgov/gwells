@@ -1,0 +1,7 @@
+# Host-only artifacts: node_modules holds host (e.g. macOS) native binaries and
+# would overwrite the image's own install; dist is rebuilt in the image.
+node_modules
+dist
+tests/unit/coverage
+Dockerfile
+.dockerignore

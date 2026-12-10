@@ -101,6 +101,7 @@ services:
     working_dir: /app/frontend
     environment:
       DEBUG: "True"
+      VITE_USE_POLLING: "true"
       VITE_FRONTEND_TILE_URL: "http://localhost:${TILESERV_PORT:-7800}"
       VITE_AXIOS_BASE_URL: "http://localhost:${API_PORT:-8000}/gwells/api/v2/"
     command: /bin/bash -c "cd /frontend && npm install && npm run dev"

@@ -2,14 +2,11 @@ FROM node:22.23.4 as build
 
 WORKDIR /app/frontend
 
+# Dependencies first, so code edits reuse this cached layer.
 COPY package*.json /app/frontend/
+RUN npm install
 
 COPY . .
-
-RUN set -x
-RUN cd /app/frontend
-RUN npm install
-RUN npm install -g serve
 RUN npm run build
 
 # Final image

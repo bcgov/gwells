@@ -1,0 +1,8 @@
+# Host-only artifacts: keep them out of the build context so they don't bloat
+# the image or invalidate cached layers when they change.
+.venv
+**/__pycache__
+**/*.pyc
+staticfiles
+Dockerfile
+.dockerignore
