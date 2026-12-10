@@ -65,11 +65,13 @@ export default {
       this.$router.push({ name: 'aquifers-home' })
     },
     handleSuccess ({ data }) {
-      if (this.commonStore.uploadFiles.length > 0) {
-        this.commonStore.uploadTheFiles({
+      // TODO: Figure out whether new aquifers need to allow shapefile uploads
+      // Right now it only allows normal files
+      if (this.commonStore.files.length > 0) {
+        this.commonStore.uploadFiles({
           documentType: 'aquifers',
           recordId: data.aquifer_id
-        }).then((values) => {
+        }).then(() => {
           this.commonStore.fileUploadSucceeded()
           this.$router.push({ name: 'aquifers-view', params: { id: data.aquifer_id } })
         }).catch((error) => {

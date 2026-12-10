@@ -53,7 +53,14 @@
             </div>
 
             <div class="card flex flex-wrap gap-6 items-center justify-between">
-              <FileUpload accept="text/csv" :disabled="isSaving" ref="file" mode="basic" name="fileUpload" customUpload @select="onFileSelect" />
+              <FileUpload
+                accept="text/csv"
+                :disabled="isSaving"
+                :auto="false"
+                ref="file"
+                mode="basic"
+                name="fileUpload"
+                @select="onFileSelect"/>
             </div>
           </div>
 

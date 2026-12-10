@@ -438,12 +438,12 @@ Licensed under the Apache License, Version 2.0 (the "License");
       <p><b>Drinking Water Area Indicator:</b> {{ nullBooleanToYesNo(form.drinking_water_protection_area_ind) }}</p>
     </fieldset>
 
-    <fieldset v-if="commonStore.uploadFiles && commonStore.uploadFiles.length > 0">
+    <fieldset v-if="commonStore.files.length > 0">
       <legend>Documents to Upload</legend>
       <div class="grid grid-cols-12">
         <div class="col-span-12 lg:col-span-8">
           <ul class="border border-gray-200 rounded-lg">
-            <li v-for="(f, index) in commonStore.uploadFiles" class="px-4 py-2" :key="index">
+            <li v-for="(f, index) in commonStore.files" class="px-4 py-2" :key="index">
               {{f.file ? f.file.name.replace('null', '{ASSIGNED_WELL_ID}') : f.name}}
               <a
                 class="fa fa-trash fa-lg"
@@ -556,7 +556,7 @@ export default {
       this.$emit('fetchFiles')
     },
     handleDelete (index) {
-      this.commonStore.uploadFiles.splice(index, 1)
+      this.commonStore.files.splice(index, 1)
     }
   },
   computed: {

@@ -110,9 +110,9 @@
         </div>
         <div class="mt-4">
           <h6 class="font-weight-bold mb-2">Attachments</h6>
-          <FileUpload ref="fileupload" name="files[]" url="/api/files/upload" :auto="true" :customUpload="true" @upload="onFormSubmit" v-model="files"/>
-          <div class="mt-4" v-if="commonStore.uploadFiles.length > 0">
-            <Listbox v-for="(f, index) in commonStore.uploadFiles" :key="index">{{f.name}}</Listbox>
+          <FileUpload ref="fileupload" name="files" :auto="false" @upload="onFormSubmit" v-model="files"/>
+          <div class="mt-4" v-if="commonStore.files.length > 0">
+            <Listbox v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</Listbox>
           </div>
         </div>
         <Card no-body class="mb-4 p-1 p-md-3" v-if="drillerForm.regType.some(x => x === 'DRILL' || x === 'PUMP')">
@@ -312,7 +312,7 @@ export default {
     },
     files: {
       get: function () {
-        return this.commonStore.uploadFiles
+        return this.commonStore.files
       },
       set: function (value) {
         this.commonStore.setFiles(value)
@@ -376,8 +376,8 @@ export default {
       personData['registrations'] = registrations
 
       ApiService.post('drillers', personData).then((response) => {
-        if (this.commonStore.uploadFiles.length > 0) {
-          this.commonStore.uploadTheFiles({
+        if (this.commonStore.files.length > 0) {
+          this.commonStore.uploadFiles({
             documentType: 'drillers',
             recordId: response.data.person_guid
           }).then(() => {

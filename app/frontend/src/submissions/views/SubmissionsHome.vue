@@ -441,10 +441,10 @@ export default {
           // Set initial form fields for comparison with user input changes
           Object.assign(this.compareForm, this.form);
 
-          if (this.commonStore.uploadFiles.length > 0) {
+          if (this.commonStore.files.length > 0) {
             if (response.data.filing_number) {
               this.$toast.add({ severity: 'info', summary: 'File upload in progress...', life: 3000 });
-              this.commonStore.uploadTheFiles({
+              this.commonStore.uploadFiles({
                 documentType: "submissions",
                 recordId: response.data.filing_number,
               })
@@ -460,7 +460,7 @@ export default {
                 });
             } else {
               this.$toast.add({ severity: 'info', summary: 'File upload in progress...', life: 3000 });
-              this.commonStore.uploadTheFiles({
+              this.commonStore.uploadFiles({
                 documentType: "wells",
                 recordId: response.data.well,
               })

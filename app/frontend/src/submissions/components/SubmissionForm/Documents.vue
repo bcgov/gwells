@@ -101,7 +101,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
                 class="mt-1 mb-0"
                 v-model="attachment.file"
                 mode="basic"
-                auto/>
+                :auto="false"/>
             </td>
             <!-- Privacy Flag  -->
             <td>
@@ -205,7 +205,7 @@ export default {
     commonStore () { return useCommonStore() },
     files: {
       get: function () {
-        return this.commonStore.uploadFiles
+        return this.commonStore.files
       },
       set: function (value) {
         this.commonStore.setFiles(value)

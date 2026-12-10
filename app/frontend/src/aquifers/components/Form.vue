@@ -185,9 +185,9 @@
           mode="basic"
           accept=".zip"
           :disabled="fieldDisabled"
-          auto
-          customUpload
-          @uploader="onFileSelect"
+          :auto="false"
+          @select="addShapefile"
+          @remove="removeShapefile"
           class="w-full"/>
         <small>
           Please upload a shapefile containing only this aquifer in ZIP format.
@@ -205,7 +205,7 @@
         v-model="record.notes"
         class="w-full"/>
         <Message v-if="fieldHasError.notes" severity="error">
-          {{  fieldErrorMessages.notes }}
+          {{ fieldErrorMessages.notes }}
         </Message>
       </div>
     </responsive-grid>
@@ -216,17 +216,18 @@
           id="document-upload"
           mode="basic"
           name="documents"
-          :multiple="true"
+          multiple
           :auto="false"
           chooseLabel="Choose"
-          @select="onFileSelect"
+          @select="addFiles"
+          @remove="removeFile"
           class="w-full"/>
-          <Checkbox
-            v-model="privateDocument"
-            inputId="isPrivateCheckbox"
-            binary
-            :disabled="fieldDisabled"/>
-          <label for="isPrivateCheckbox" class="ml-2">Are these documents private?</label>
+        <Checkbox
+          v-model="privateDocument"
+          inputId="isPrivateCheckbox"
+          binary
+          :disabled="fieldDisabled"/>
+        <label for="isPrivateCheckbox" class="ml-2">Are these documents private?</label>
       </div>
     </responsive-grid>
     <div class="mt-4">
@@ -419,22 +420,6 @@ export default {
     fieldHasError () {
       return mapValues(this.fieldErrors, (messages) => isEmpty(messages))
     },
-    uploadFiles: {
-      get: function () {
-        return this.commonStore.uploadFiles
-      },
-      set: function (value) {
-        this.commonStore.setFiles(value)
-      }
-    },
-    shape: {
-      get: function () {
-        return this.commonStore.shapefile
-      },
-      set: function (value) {
-        this.commonStore.setShapefile(value)
-      }
-    },
     privateDocument: {
       get: function () {
         return this.commonStore.isPrivate
@@ -472,6 +457,18 @@ export default {
     }
   },
   methods: {
+    addFiles (event) {
+      this.commonStore.setFiles(event.files)
+    },
+    removeFile (event) {
+      debugger
+    },
+    addShapefile (event) {
+      debugger
+    },
+    removeShapefile () {
+      this.setShapefile(null)
+    },
     addCodes (payload) { this.aquiferStore.addCodes(payload) },
     handleAddResource () {
       this.$nextTick(() => {

@@ -90,7 +90,7 @@
                       <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'three'}">Add more aquifers as needed.</li>
                       <li :class="{active: multiActiveStep === 'four' || keyedActiveStep === 'two'}">
                         Click “Submit” to upload the
-                        <plural :count="multiBehaviourPicked ? commonStore.uploadFiles.length : numAquiferDocuments">
+                        <plural :count="multiBehaviourPicked ? commonStore.files.length : numAquiferDocuments">
                           <template #zero>
                             documents
                           </template>
@@ -160,13 +160,10 @@
                 <h5>Documents</h5>
                 <div class="mb-3 flex items-center">
                   <FileUpload
-                    ref="fileUpload"
-                    name="files[]"
+                    name="files"
                     mode="basic"
-                    :showUploadButton="false"
-                    :showCancelButton="false"
                     :disabled="isSaving"
-                    auto
+                    :auto="false"
                     @select="filesPicked($event.files)"
                     class="mr-4"
                   />
@@ -174,8 +171,8 @@
                 </div>
                 <div>
                   <DataTable
-                    v-if="commonStore.uploadFiles.length > 0"
-                    :value="commonStore.uploadFiles"
+                    v-if="commonStore.files.length > 0"
+                    :value="commonStore.files"
                     stripedRows
                     class="mb-4"
                   >
@@ -405,7 +402,7 @@ export default {
     aquiferDocuments () {
       const docs = {}
 
-      this.commonStore.uploadFiles.forEach((file) => {
+      this.commonStore.files.forEach((file) => {
         const aquiferId = this.parseAquiferIdFromFileName(file.name)
         if (aquiferId) {
           docs[aquiferId] = docs[aquiferId] || []
@@ -443,7 +440,7 @@ export default {
     submitButtonIsDisabled () {
       if (this.isSaving) {
         return true
-      } else if (this.commonStore.uploadFiles.length === 0) {
+      } else if (this.commonStore.files.length === 0) {
         return true
       } else if (this.unknonwnAquiferIdsExist) {
         return true
@@ -457,7 +454,7 @@ export default {
     multiActiveStep () {
       if (!this.multiBehaviourPicked) { return null }
 
-      if (this.commonStore.uploadFiles.length === 0) {
+      if (this.commonStore.files.length === 0) {
         return 'one'
       } else if (this.aquiferIds.length === 0) {
         return 'two'
@@ -470,7 +467,7 @@ export default {
     keyedActiveStep () {
       if (!this.keyedBehaviourPicked) { return null }
 
-      if (this.commonStore.uploadFiles.length === 0) {
+      if (this.commonStore.files.length === 0) {
         return 'one'
       }
 
@@ -478,7 +475,7 @@ export default {
     }
   },
   watch: {
-    uploadFiles () {
+    'commonStore.files' () {
       this.checkAquiferIds()
     }
   },
@@ -509,7 +506,7 @@ export default {
     },
     uploadAllFilesForAllAquifers () {
       return this.aquiferIds.reduce((previousPromise, aquiferId) => {
-        return this.commonStore.uploadTheFiles({
+        return this.commonStore.uploadFiles({
           documentType: 'aquifers',
           recordId: aquiferId
         })
@@ -532,7 +529,7 @@ export default {
 
           const fileNames = files.map((file) => this.fileNameWithoutPrefix(file.name))
 
-          return this.commonStore.uploadTheFiles({
+          return this.commonStore.uploadTheseFiles({
             documentType: 'aquifers',
             recordId: aquiferId,
             files,
@@ -645,7 +642,7 @@ export default {
     },
     filesPicked (files) {
       // Only setFiles when files > 0 because setFiles will empty the
-      // uploadFiles collection if sent an empty array.
+      // files collection if sent an empty array.
       if (files.length > 0) {
         this.commonStore.setFiles(files)
       }
