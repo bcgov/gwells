@@ -48,7 +48,7 @@
     {"name": "db", "container": "db"}
   ],
   "tests": [
-    {"name": "django unit (needs db)", "container": "podman compose exec -T backend python manage.py test --noinput"},
+    {"name": "django unit (needs db)", "container": "podman compose exec -T backend sh -c \"python manage.py collectstatic --noinput >/dev/null && python manage.py test --noinput\""},
     {"name": "api tests (needs everything up)", "local": "cd tests/api-tests && ./local_run_all.sh"}
   ],
   "debug": [
