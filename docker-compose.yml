@@ -175,11 +175,11 @@ services:
       SSO_CLIENT: gwells-4121
       SSO_TEST_AUDIENCE: gwells-api-tests-4820
       SSO_TEST_CLIENT: gwells-api-tests-4820
-      SSO_AUTH_HOST: https://test.loginproxy.gov.bc.ca/auth
+      SSO_AUTH_HOST: "${SSO_AUTH_HOST:-http://localhost:${KEYCLOAK_PORT:-8081}}"
       SSO_IDP_HINT: "undefined"
       SSO_PORT: 0
       SSO_REALM: standard
-      SSO_PUBKEY: "${SSO_PUBKEY:-}"
+      SSO_PUBKEY: "${SSO_PUBKEY:-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2nIz1NqJrvE6Ux93aaG0CpavWclJ6NaiANgedfxLaWSmNvBFOEfBwcv3OenZzZedeC6T/lGzW2mNXHur2tSITbUk0/M5Qlek28pJ04sw3kJDo1XlcDRbEeGrcMhosQP2qTYVkRTWiG/j1PciQBKvEXML7FLq/A0C5c5P92OnmZoQfmrLO4LoTkYK5DZxIufjur45Exg2Szneq1VSrUShYSitZFGiNfmRCuEqJvCjocWY9u+7ovu9w1GZ7Z8gaReujxLrn9qbDsbKurjRVrHFOAAdPJytwdoYvQoaKx9oJYmRpV7SWswi9C49vQv5U+bdjU0XNnTG8etumC+02jYtjQIDAQAB}"
       S3_HOST: minio-public:9000
       S3_PRIVATE_HOST: minio-private:9001
       S3_PRIVATE_BUCKET: gwells
@@ -219,6 +219,19 @@ services:
   #############################################################################################
   ###                                       Volumes                                         ###
   #############################################################################################
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./.cw/keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports: ["127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"]
+    networks:
+      - gwells-network
   pgadmin:
     image: dpage/pgadmin4:9.9
     ports:

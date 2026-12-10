@@ -1,0 +1,122 @@
+{
+  "realm": "standard",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 36000,
+  "roles": {
+    "realm": [
+      {"name": "admin"},
+      {"name": "gwells_admin"},
+      {"name": "idir"},
+      {"name": "wells_viewer"},
+      {"name": "wells_edit"},
+      {"name": "wells_approve"},
+      {"name": "wells_submission"},
+      {"name": "wells_submission_viewer"},
+      {"name": "registries_viewer"},
+      {"name": "registries_edit"},
+      {"name": "registries_approve"},
+      {"name": "aquifers_view"},
+      {"name": "aquifers_edit"},
+      {"name": "surveys_edit"},
+      {"name": "bulk_well_aquifer_correlation_upload"},
+      {"name": "bulk_well_documents_upload"},
+      {"name": "bulk_aquifer_documents_upload"},
+      {"name": "bulk_vertical_aquifer_extents_upload"}
+    ]
+  },
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "gwells-local-rsa",
+        "providerId": "rsa",
+        "config": {
+          "priority": ["1000"],
+          "enabled": ["true"],
+          "active": ["true"],
+          "algorithm": ["RS256"],
+          "privateKey": ["MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDacjPU2omu8TpTH3dpobQKlq9ZyUno1qIA2B51/EtpZKY28EU4R8HBy/c56dnNl514LpP+UbNbaY1ce6va1IhNtSTT8zlCV6TbyknTizDeQkOjVeVwNFsR4atwyGixA/apNhWRFNaIb+PU9yJAEq8RcwvsUur8DQLlzk/3Y6eZmhB+ass7guhORgrkNnEi5+O6vjkTGDZLOd6rVVKtRKFhKK1kUaI1+ZEK4Som8KOhxZj277ui+73DUZntnyBpF66PEuuf2psOxsq6uNFWscU4AB08nK3B2hi9ChorH2gliZGlXtJazCL0Lj29C/lT5t2NTRc2dMbx626YL7TaNi2NAgMBAAECggEAJuYhvTRaQrURoAYxLzX8l8sb+BbcSrJXwGM7z2JJMoAaChvwk5RRmDdAM8elAZOPVryinW3CjNNnuRGLuYjRqdbJM1XzOxFc2ce0rE8zuUxe+4m69OdZ1T4Ul52UaPst9BVds0tc5YhZL43/gx3gn3CXbbKZRh9yBeaefkz4ZiVBEALvS4l1WYLzrp4Umr4LKr986xhLabfv7mXHuJNuO1Gds6DMinonZXr+9JM92jIxQq/mUuMneFXrZAku7ujedwJqQoKXQ9kRCjYqW+tAAPYo0UQ/rjSj+zC7YXzJ093pz4Fgi5zEDkLCF3ofNT5QMGtnc/bz/VIMcsEcdjeYyQKBgQD6oz3T5hdRaUlfhOeMJ53cZBGE+LLjQjdaUGgQwK8lFv0ODThRy8eiNwQTSjru3Sl2jLaaLouC9kN4CXMmXlcUOrVzGMsXzLtjXX5Y4oa4s+dQAkCsMJVU40tn+iGFw2PFS9Diui1JRxt8RXyBy5mIuwsJhXq3Z/Ncnd0SpyCypQKBgQDfHqVOdB6q3MxXA/MPPAT4Y2CyW3yPXV5TzZ7h9PAyEaIl98JOaDduQc3pMfAx5Ju1J10k4azepy9WtX7eVxKMSDnib9KS2bWGvNlTKn+w7C4g4KOjwjZHEhaw9UiMRnV/zjZLbikdjorSIiGJFZNhXRnD3kFIZZe1vaKdCZAiyQKBgEMHm0ZrV7sfFE9mZOJ3yeEiJglQ1c6va8xMirhIP88EieLTKEe/3wEEA6QBCyfMoAUjdsZfQlJg+ARHSrNtMY6ocNR6Qf54c3kMjPjKhEsrWeZs48zpJVbRft4s6AA1FB60uwWX0vqw+KnQj47K26HUnAwM1ZftRglz8qbFaZo9AoGAQ9Bdr+WtOINZfA0QQA4e+JvD1RHnXu+i7tetNcIrixw+60lNfmVAi7tmaT0rYw63oKyxK7eHwjiQM8uAHvXaBlcheMhB+S5AdQ5LA3MEUnLGZmnActJhiuJdkTVL8o6rwcecSvrVdk1PtiR3iuHK5KnWXejccLOoE63qkc5JR7kCgYEA4ZAkxZxDawAkM6ReuQqML7H2nrCh4lDjI7kihUXe1JMJZW6MHl1LVTacx6+BkL5vgN7KkORYPVBjOPSvzCwXUaX/9ZPAFFYc240GAnHgUMyLuKzPkfvskYciX2A/cOhNIwDTT3qCsmMMbL0hUvSrNleI6ckaBmrrnc7Q7jC/Qks="],
+          "certificate": ["MIIC6DCCAdCgAwIBAgIUVjoEtRFCgAejz7DqlS4HPnRKybkwDQYJKoZIhvcNAQELBQAwEzERMA8GA1UEAwwIc3RhbmRhcmQwIBcNMjYxMjEwMDE1NjM5WhgPMjEyNjExMTYwMTU2MzlaMBMxETAPBgNVBAMMCHN0YW5kYXJkMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2nIz1NqJrvE6Ux93aaG0CpavWclJ6NaiANgedfxLaWSmNvBFOEfBwcv3OenZzZedeC6T/lGzW2mNXHur2tSITbUk0/M5Qlek28pJ04sw3kJDo1XlcDRbEeGrcMhosQP2qTYVkRTWiG/j1PciQBKvEXML7FLq/A0C5c5P92OnmZoQfmrLO4LoTkYK5DZxIufjur45Exg2Szneq1VSrUShYSitZFGiNfmRCuEqJvCjocWY9u+7ovu9w1GZ7Z8gaReujxLrn9qbDsbKurjRVrHFOAAdPJytwdoYvQoaKx9oJYmRpV7SWswi9C49vQv5U+bdjU0XNnTG8etumC+02jYtjQIDAQABozIwMDAdBgNVHQ4EFgQU/HfWF5Tp1q9Qf1uu5sfQCiQyCAwwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAmW5fS7+VSTtxvMlDkOLm+3bC/bg97wc7OUHkc5eAbleyFQ83WDTFYwKrEN/a5t1Ub/tE42bIDQZ0vHvh9Q+pF2FWqzZMBmeh6oX+vpsYqqY9nYyJoBEP2rtbVYfj/xIxzOtLc8eSKa+MnvY1Gc9YH8CfZeYqaGoKGvf61WQsnDAsMkO3MiWXh3U94z+E62Bpyq/6nOQJ1Y04dONap8kUlLZU11Bc27sHeV0rDgtaDqC3niQkW72SvSGyAPmegwsTYCPONgOFWloGfZtth48XlPm7vOHHRf1h6QnJ5P9dx2A4v9w+2VS7s59rdNSCn4gQ/EvJ7E9sBL90PQsz1Hwsdg=="]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "gwells-4121",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:*", "http://127.0.0.1:*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "gwells audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "aud",
+            "claim.value": "gwells-4121",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "client_roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "client_roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "idir\\viewer",
+      "enabled": true,
+      "email": "viewer@example.com",
+      "emailVerified": true,
+      "firstName": "Vera",
+      "lastName": "Viewer",
+      "credentials": [{"type": "password", "value": "password", "temporary": false}],
+      "realmRoles": ["idir", "wells_viewer", "wells_submission_viewer", "registries_viewer", "aquifers_view"]
+    },
+    {
+      "username": "idir\\editor",
+      "enabled": true,
+      "email": "editor@example.com",
+      "emailVerified": true,
+      "firstName": "Eddie",
+      "lastName": "Editor",
+      "credentials": [{"type": "password", "value": "password", "temporary": false}],
+      "realmRoles": ["idir", "wells_viewer", "wells_edit", "wells_submission", "wells_submission_viewer", "registries_viewer", "registries_edit", "aquifers_view", "aquifers_edit", "surveys_edit"]
+    },
+    {
+      "username": "idir\\admin",
+      "enabled": true,
+      "email": "admin@example.com",
+      "emailVerified": true,
+      "firstName": "Ada",
+      "lastName": "Admin",
+      "credentials": [{"type": "password", "value": "password", "temporary": false}],
+      "realmRoles": ["idir", "admin", "gwells_admin", "wells_viewer", "wells_edit", "wells_approve", "wells_submission", "wells_submission_viewer", "registries_viewer", "registries_edit", "registries_approve", "aquifers_view", "aquifers_edit", "surveys_edit", "bulk_well_aquifer_correlation_upload", "bulk_well_documents_upload", "bulk_aquifer_documents_upload", "bulk_vertical_aquifer_extents_upload"]
+    }
+  ]
+}
