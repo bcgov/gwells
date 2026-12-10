@@ -489,13 +489,7 @@ export default {
       return fileName.replace(WELL_ID_RE, '')
     },
     filesPicked (files) {
-      // Only setFiles when files > 0 because setFiles will empty the
-      // files collection if sent an empty array.
-      console.log(files)
-
-      if (files.length > 0) {
-        this.commonStore.setFiles(files)
-      }
+      this.commonStore.addFiles(files)
     }
   }
 }

@@ -268,12 +268,11 @@ export const useCommonStore = defineStore('common', {
       this.shapefileUploading = false
       this.shapefileUploadSuccess = payload
     },
+    addFiles (payload) {
+      this.files.push(...payload)
+    },
     setFiles (payload) {
-      if (payload.length > 0) {
-        this.files.push(...payload)
-      } else {
-        this.files = payload
-      }
+      this.files = payload
     },
     setShapefile (payload) {
       this.shapefile = payload
