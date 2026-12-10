@@ -108,7 +108,7 @@ services:
       - "127.0.0.1:${WEB_PORT:-8080}:8080"
     volumes:
       - ./app/frontend:/frontend
-      - /app/frontend/node_modules/
+      - /frontend/node_modules
     depends_on:
       - backend
     networks:
