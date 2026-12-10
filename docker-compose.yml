@@ -199,7 +199,7 @@ services:
       GEOCODER_ADDRESS_API_BASE: https://geocoder.api.gov.bc.ca/addresses.json?
       LOCAL: "true"
       LOAD_FIXTURES: "true"
-    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && python3 -m debugpy --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8000 --noreload"
+    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && { python3 debugpy_gate.py 5678 5679 & } && python3 -m debugpy --listen 127.0.0.1:5679 manage.py runserver 0.0.0.0:8000 --noreload"
     # volumes:
     #   - ./app/backend:/app/backend
     healthcheck:
