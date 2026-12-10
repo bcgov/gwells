@@ -4,7 +4,7 @@ WORKDIR /app/frontend
 
 # Dependencies first, so code edits reuse this cached layer.
 COPY package*.json /app/frontend/
-RUN npm install
+RUN npm ci
 
 COPY . .
 RUN npm run build
