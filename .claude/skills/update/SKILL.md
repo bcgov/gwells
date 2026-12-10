@@ -10,7 +10,7 @@ description: Prepares a new worktree of gwells (Django backend, Vue/Vite fronten
    (`git cherry-pick --skip` for a commit that is already in).
 2. `cw ports --assign` gives this checkout its own ports and a `COMPOSE_PROJECT_NAME`;
    `cw ports` shows them. All ports are env vars in `docker-compose.yml` (API_PORT,
-   API_DEBUG_PORT, WEB_PORT, DB_PORT, TILESERV_PORT, MINIO_*_PORT, PGADMIN_PORT).
+   API_DEBUG_PORT, WEB_PORT, DB_PORT, TILESERV_PORT, MINIO_*_PORT, PGADMIN_PORT, KEYCLOAK_PORT).
 3. Values built from ports follow by themselves (`VITE_AXIOS_BASE_URL`,
    `VITE_FRONTEND_TILE_URL`, `DATABASE_URL` are in `cw.json`'s `local`). Nothing else
    needs editing. `data-public/` and `data-private/` (MinIO data, git-ignored) are
@@ -24,10 +24,20 @@ description: Prepares a new worktree of gwells (Django backend, Vue/Vite fronten
    "django unit" suite from `cw.json`.
 6. `cw debug check` until every target is ready. By hand: `podman compose exec backend ls /app/backend`
    (the debugpy `remoteRoot`), and `podman top` shows `debugpy --listen 0.0.0.0:5678`.
-7. `cw env -- psql "$DATABASE_URL" -c 'select 1'`. `cw env` lists `SSO_PUBKEY` as unset:
-   only needed for JWT-authenticated API calls; tell the person (`cw env set SSO_PUBKEY`).
-   Sign-in uses the shared BC Gov test SSO (no local Keycloak was added).
-8. When done: `cw stop`.
+7. `cw env -- psql "$DATABASE_URL" -c 'select 1'`. `cw env` lists no unset names.
+   Sign-in uses the local Keycloak (realm `standard`, client `gwells-4121`, from
+   `.cw/keycloak/realm.json`, on `$KEYCLOAK_PORT`). The backend takes its public key
+   from `SSO_PUBKEY` (defaults to the dev realm key in `docker-compose.yml`), and the
+   browser gets the Keycloak address from `/gwells/api/v2/keycloak` (`SSO_AUTH_HOST`).
+   Test users (password `password`): `idir\viewer`, `idir\editor`, `idir\admin`. Check:
+   `curl -d grant_type=password -d client_id=gwells-4121 --data-urlencode 'username=idir\admin' -d password=password localhost:$KEYCLOAK_PORT/realms/standard/protocol/openid-connect/token`,
+   then `POST localhost:$API_PORT/gwells/api/v2/bulk/well-aquifer-correlation` with
+   `Authorization: JWT <access_token>` (admin 202, viewer 403, none 401).
+   To use the shared BC Gov test SSO instead, set `SSO_AUTH_HOST` and `SSO_PUBKEY`.
+8. Optional services (not started by `./STARTUP.sh`): `podman compose up -d pgadmin`
+   and `podman compose --profile caddy up -d --build caddy` (the built frontend behind
+   Caddy on `$WEB_PORT`: stop the `frontend` service first or set another `WEB_PORT`).
+9. When done: `cw stop` (stops these too).
 
 Note: if podman fails with `docker-credential-desktop` not found, run with
 `DOCKER_CONFIG` pointing at a folder holding `{}` as `config.json`.
