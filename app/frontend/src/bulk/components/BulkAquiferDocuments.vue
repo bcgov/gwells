@@ -641,11 +641,7 @@ export default {
       return fileName.replace(AQUIFER_ID_RE, '$3')
     },
     filesPicked (files) {
-      // Only setFiles when files > 0 because setFiles will empty the
-      // files collection if sent an empty array.
-      if (files.length > 0) {
-        this.commonStore.setFiles(files)
-      }
+      this.commonStore.addFiles(files)
     }
   }
 }

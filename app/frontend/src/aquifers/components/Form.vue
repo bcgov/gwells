@@ -458,7 +458,7 @@ export default {
   },
   methods: {
     addFiles (event) {
-      this.commonStore.setFiles(event.files)
+      this.commonStore.addFiles(event.files)
     },
     removeFile (event) {
       debugger

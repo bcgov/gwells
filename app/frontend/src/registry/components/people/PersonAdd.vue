@@ -110,7 +110,7 @@
         </div>
         <div class="mt-4">
           <h6 class="font-weight-bold mb-2">Attachments</h6>
-          <FileUpload ref="fileupload" name="files" :auto="false" @upload="onFormSubmit" v-model="files"/>
+          <FileUpload name="files" :auto="false" @upload="onFormSubmit" v-model="files"/>
           <div class="mt-4" v-if="commonStore.files.length > 0">
             <Listbox v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</Listbox>
           </div>
