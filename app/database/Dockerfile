@@ -1,5 +1,6 @@
-# OpenShift builds from postgis/postgis. Local compose passes imresamu/postgis, the
-# same PostgreSQL 14 and PostGIS 3.5 built for arm64 as well, so it runs on Apple silicon.
+# OpenShift and Intel machines build from postgis/postgis, which is amd64 only. On ARM
+# (Apple silicon), STARTUP.sh passes imresamu/postgis: the same PostgreSQL 14 and
+# PostGIS 3.5, built for arm64 as well.
 ARG BASE_IMAGE=postgis/postgis:14-3.5-alpine
 FROM ${BASE_IMAGE}
 

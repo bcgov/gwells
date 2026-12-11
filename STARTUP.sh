@@ -32,6 +32,13 @@ export MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD:-minioadmin}"
 export PGADMIN_DEFAULT_PASSWORD="${PGADMIN_DEFAULT_PASSWORD:-admin}"
 export VITE_AXIOS_BASE_URL="${VITE_AXIOS_BASE_URL:-http://localhost:$API_PORT/gwells/api/v2/}"
 export VITE_FRONTEND_TILE_URL="${VITE_FRONTEND_TILE_URL:-http://localhost:$TILESERV_PORT}"
+# The official postgis image is amd64 only. ARM machines (Apple silicon) use imresamu's
+# multi-arch build of it. Set DB_BASE_IMAGE to override.
+case "$(podman info --format '{{.Host.Arch}}' 2>/dev/null || uname -m)" in
+  arm64|aarch64) DB_BASE_IMAGE="${DB_BASE_IMAGE:-imresamu/postgis:14-3.5-alpine}" ;;
+  *) DB_BASE_IMAGE="${DB_BASE_IMAGE:-postgis/postgis:14-3.5-alpine}" ;;
+esac
+export DB_BASE_IMAGE
 
 # Services started by default; pgadmin and caddy are not needed to run the app.
 SERVICES="db minio-public minio-private tileserv keycloak backend frontend"

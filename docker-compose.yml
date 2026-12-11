@@ -56,7 +56,9 @@ services:
       context: ./app/database
       dockerfile: ./Dockerfile
       args:
-        BASE_IMAGE: imresamu/postgis:14-3.5-alpine
+        # STARTUP.sh picks postgis/postgis on amd64. imresamu/postgis is the same image
+        # built for amd64 and arm64, so it's the default for plain podman compose.
+        BASE_IMAGE: ${DB_BASE_IMAGE:-imresamu/postgis:14-3.5-alpine}
     hostname: db
     environment:
       POSTGRES_USER: gwells
