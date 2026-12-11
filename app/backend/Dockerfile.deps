@@ -20,10 +20,15 @@ RUN pip install --no-cache-dir pip==26.3 'setuptools<58.0' debugpy==1.8.22 ptvsd
 COPY requirements.txt /opt/venv/requirements.txt
 RUN pip install --no-cache-dir -r /opt/venv/requirements.txt
 
-# Fingerprint of what this image was built from. The app build (Dockerfile),
-# ./STARTUP.sh and the OpenShift deps watcher all compute the same hash.
+# Fingerprint of what this image was built from. The app build (Dockerfile)
+# checks it. OpenShift rewrites this file before building, so the openshift-build
+# workflow hashes the committed files and passes DEPS_HASH; local builds hash
+# their own copy.
+ARG DEPS_HASH=
 COPY Dockerfile.deps /tmp/Dockerfile.deps
-RUN cat /tmp/Dockerfile.deps /opt/venv/requirements.txt | sha256sum | cut -d' ' -f1 > /opt/venv/deps.sha256
+RUN if [ -n "$DEPS_HASH" ]; then echo "$DEPS_HASH"; \
+    else cat /tmp/Dockerfile.deps /opt/venv/requirements.txt | sha256sum | cut -d' ' -f1; fi \
+    > /opt/venv/deps.sha256
 
 # Runtime stage: only the shared libraries and the venv.
 FROM python:3.11.18-slim-trixie
