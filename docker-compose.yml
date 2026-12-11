@@ -154,9 +154,6 @@ services:
       context: ./app/backend
       dockerfile: ./Dockerfile
     container_name: backend
-    # env_file:
-    # - path: ./.env.test
-    #   required: false
     environment:
       ENVIRONMENT: "${ENVIRONMENT:-local}"
       APP_CONTEXT_ROOT: gwells
@@ -189,7 +186,7 @@ services:
       SSO_REALM: standard
       SSO_PUBKEY: ${SSO_PUBKEY}
       S3_HOST: minio-public:9000
-      S3_PRIVATE_HOST: minio-private:9001
+      S3_PRIVATE_HOST: minio-private:9000
       S3_PRIVATE_BUCKET: gwells
       S3_PRIVATE_ROOT_BUCKET: gwells
       S3_PRIVATE_WELL_BUCKET: well-docs

@@ -83,6 +83,8 @@ For gwells to interact with your local instance of Min.IO add the appropriate se
 127.0.0.1 minio-private
 ```
 
+Files stored in your local Min.IO can generally be accessed without this step, but document uploads will fail.
+
 ### Authentication
 
 Some GWELLS pages (submitting new well reports, adding or editing aquifers, or adding or editing qualified well drillers to the registry) require authentication. Authentication uses the Province's Single Sign-On system. A GWELLS team member can request access for collaborators if needed.

@@ -91,7 +91,7 @@ const ApiService = {
       },
       transformRequest: (data, headers) => {
         // delete Authorization header for file upload requests (credentials are via a presigned link)
-        delete headers.common['Authorization']
+        delete headers?.Authorization
         return data
       }
     }

@@ -201,15 +201,6 @@ export default {
   },
   computed: {
     commonStore () { return useCommonStore() },
-    files: {
-      get: function () {
-        return this.commonStore.files
-      },
-      set: function (value) {
-        this.commonStore.setFiles(value)
-        this.$emit('setFormValueChanged')
-      }
-    },
     privateDocument: {
       get: function () {
         return this.commonStore.isPrivate
@@ -226,18 +217,17 @@ export default {
     computedAttachments: {
       deep: true,
       handler: function (newAttachments) {
-        let jsonNewAttachments = newAttachments
-        // We have at least one new attachment
-        if (jsonNewAttachments[0].file) {
-          jsonNewAttachments.forEach((newAttachment, index) => {
-            // Add the new attachment
-            const newFile = newAttachment.file
-            if (newAttachment.file_name) {
-              const uploadName = newAttachment.file_name.replace(/^WTN\s\d+_/, '')
-              const newFileAdded = new File([newFile], uploadName, { type: newFile.type })
-              this.files[index] = { file: newFileAdded, private: this.attachmentsData[index].private }
-            }
-          })
+        const newFiles = []
+        newAttachments.forEach((newAttachment) => {
+          if (newAttachment.file && newAttachment.file_name) {
+            const uploadName = newAttachment.file_name.replace(/^WTN\s\d+_/, '')
+            const newFileAdded = new File([newAttachment.file], uploadName, { type: newAttachment.file.type })
+            newFiles.push(newFileAdded)
+          }
+        })
+        this.commonStore.setFiles(newFiles)
+        if (newFiles.length > 0) {
+          this.$emit('setFormValueChanged')
         }
       }
     }
