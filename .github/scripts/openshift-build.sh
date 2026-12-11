@@ -101,6 +101,12 @@ fi
 
 cancel_in_progress "$bc"
 args=(-e "SOURCE_HASH=$hash")
+if [ "$image" = deps ]; then
+  # OpenShift rewrites Dockerfile.deps (adding ENV/LABEL lines) before building,
+  # so the image can't fingerprint its own copy. Hash the committed files here.
+  deps_hash=$(for p in "${paths[@]}"; do git show "${GIT_SHA:-HEAD}:$p"; done | sha256sum | cut -d' ' -f1)
+  args+=(--build-arg "DEPS_HASH=$deps_hash")
+fi
 if [ -n "${GIT_SHA:-}" ]; then args+=("--commit=$GIT_SHA"); fi
 oc start-build "$bc" "${args[@]}" --follow --wait
 output built
