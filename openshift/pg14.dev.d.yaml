@@ -1,9 +1,13 @@
+# Dev database. It redeploys when gwells-pg14:dev changes, which the OpenShift build
+# workflow rebuilds on pushes to main. Test and prod run copies of this that follow
+# gwells-pg14:test and gwells-pg14:prod, so builds never reach them without promotion.
+# The data lives on the gwells-pg14 PVC, mounted at /var/lib/postgresql/data.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: gwells-pg14
   annotations:
-    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"gwells-pg14:latest","namespace":"26e83e-tools"},"fieldPath":"spec.template.spec.containers[?(@.name==\"postgresql\")].image","paused":false}]'
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"gwells-pg14:dev","namespace":"26e83e-tools"},"fieldPath":"spec.template.spec.containers[?(@.name==\"postgresql\")].image","paused":false}]'
 spec:
   replicas: 1
   strategy:
@@ -42,7 +46,7 @@ spec:
             requests:
               cpu: 800m
               memory: 4Gi
-          image: 'image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-pg14:latest'
+          image: 'image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-pg14:dev'
           readinessProbe:
             exec:
               command:
@@ -83,7 +87,7 @@ spec:
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - name: gwells-pg14-data
-              mountPath: /pgdata
+              mountPath: /var/lib/postgresql/data
             - name: gwells-pg14-run
               mountPath: /var/run/postgresql
             - name: gwells-pg14-setupcfg
@@ -96,7 +100,7 @@ spec:
         from:
           kind: ImageStreamTag
           namespace: 26e83e-tools
-          name: 'gwells-pg14:latest'
+          name: 'gwells-pg14:dev'
 ---
 apiVersion: v1
 kind: Service

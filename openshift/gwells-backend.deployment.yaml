@@ -12,6 +12,9 @@ parameters:
   - name: ENV
     description: Use development, staging, or prod
     required: true
+  - name: IMAGE_TAG
+    description: gwells-backend tag in 26e83e-tools to run and redeploy on. Use latest in dev (rebuilt on pushes to main), test in test and prod in prod
+    required: true
 # ----------------- DEPLOYMENT -----------------
 objects:
 - apiVersion: apps/v1
@@ -21,7 +24,7 @@ objects:
       app: gwells-backend
     name: gwells-backend
     annotations:
-      image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "gwells-backend:latest",
+      image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "gwells-backend:${IMAGE_TAG}",
         "namespace": "26e83e-tools"}, "fieldPath": "spec.template.spec.containers[?(@.name==\"gwells-backend\")].image",
         "pause": false}]'
   spec:
@@ -272,7 +275,7 @@ objects:
               configMapKeyRef:
                 key: GEOCODER_ADDRESS_API_BASE
                 name: gwells-global-config-${ENV}
-          image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-backend:latest
+          image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-backend:${IMAGE_TAG}
           imagePullPolicy: Always
           livenessProbe:
             exec:

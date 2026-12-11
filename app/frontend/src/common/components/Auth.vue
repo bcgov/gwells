@@ -92,12 +92,15 @@ export default {
     }
   },
   watch: {
-    'commonStore.keycloak' (kc) {
+    'commonStore.keycloak': {
+      immediate: true,
+      handler (kc) {
       if (kc) {
         if (window._paq && this.commonStore.authenticated) {
           window._paq.push(['setCustomVariable', 1, 'userType', this.commonStore.keycloak.tokenParsed.identity_provider])
         }
         this.ready = true
+      }
       }
     }
   }

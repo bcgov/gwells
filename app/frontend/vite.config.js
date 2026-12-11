@@ -28,9 +28,12 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   server: {
-    port: 8080,
+    port: Number(process.env.VITE_PORT) || 8080,
     strictPort: true,
     host: true,
+    // Bind mounts from macOS into podman/docker VMs don't deliver file-change
+    // events, so containers opt into polling to pick up edits.
+    watch: process.env.VITE_USE_POLLING ? { usePolling: true, interval: 300 } : undefined,
     allowedHosts: [
       "https://gwells-frontend-26e83e-prod.apps.silver.devops.gov.bc.ca",
       "https://gwells-backend-26e83e-prod.apps.silver.devops.gov.bc.ca",
@@ -51,7 +54,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   preview: {
-    port: 8080,
+    port: Number(process.env.VITE_PORT) || 8080,
     strictPort: true,
     host: true,
     allowedHosts: [
