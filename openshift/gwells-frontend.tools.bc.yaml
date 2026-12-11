@@ -1,5 +1,5 @@
 # Started by .github/workflows/openshift-build.yaml (the frontend job) when
-# app/frontend changes.
+# app/frontend changes. It writes gwells-frontend:latest, which only dev follows.
 kind: BuildConfig
 apiVersion: build.openshift.io/v1
 metadata:
@@ -12,7 +12,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: "gwells-application:latest"
+      name: "gwells-frontend:latest"
   resources:
     limits:
       cpu: "2"
