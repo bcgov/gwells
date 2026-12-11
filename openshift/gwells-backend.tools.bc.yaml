@@ -1,3 +1,56 @@
+# Backend images are built in two steps (see DOCKER_CACHING.md), both started
+# by .github/workflows/openshift-build.yaml on pushes to main that change them:
+#   gwells-backend-deps  OS packages + Python venv (app/backend/Dockerfile.deps).
+#                        Slow (~3 min); only built when the hash of
+#                        Dockerfile.deps + requirements.txt differs from its
+#                        last good build.
+#   gwells-backend       the code on top of it (app/backend/Dockerfile), ~20 s;
+#                        built when app/backend changes or deps was rebuilt.
+#                        Fails with "Rebuild it" if the deps files no longer
+#                        match the deps image.
+kind: ImageStream
+apiVersion: image.openshift.io/v1
+metadata:
+  name: gwells-backend-deps
+  namespace: 26e83e-tools
+  labels:
+    appver: gwells-backend
+---
+kind: BuildConfig
+apiVersion: build.openshift.io/v1
+metadata:
+  name: gwells-backend-deps
+  namespace: 26e83e-tools
+  labels:
+    appver: gwells-backend
+spec:
+  nodeSelector: null
+  output:
+    to:
+      kind: ImageStreamTag
+      name: 'gwells-backend-deps:latest'
+  resources:
+    limits:
+      cpu: '2'
+      memory: 8Gi
+    requests:
+      cpu: '1'
+      memory: 4Gi
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile.deps
+  source:
+    type: Git
+    git:
+      uri: 'https://www.github.com/bcgov/gwells.git'
+      ref: main
+    contextDir: app/backend
+  triggers: []
+  runPolicy: SerialLatestOnly
+---
 kind: BuildConfig
 apiVersion: build.openshift.io/v1
 metadata:
@@ -33,16 +86,14 @@ spec:
         - name: JWT_AUDIENCE
           value: webapp-dev-local
       dockerfilePath: Dockerfile
+      from:
+        kind: ImageStreamTag
+        name: 'gwells-backend-deps:latest'
   source:
     type: Git
     git:
       uri: 'https://www.github.com/bcgov/gwells.git'
       ref: main
     contextDir: app/backend
-  triggers:
-    - type: ConfigChange
-    - type: GitHub
-      github:
-        secretReference:
-          name: github-build-webhook
+  triggers: []
   runPolicy: SerialLatestOnly

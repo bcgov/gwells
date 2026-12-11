@@ -55,6 +55,8 @@ services:
     build:
       context: ./app/database
       dockerfile: ./Dockerfile
+      args:
+        BASE_IMAGE: imresamu/postgis:14-3.5-alpine
     hostname: db
     environment:
       POSTGRES_USER: gwells
@@ -142,11 +144,24 @@ services:
   #############################################################################################
   ###                                       Backend                                         ###
   #############################################################################################
+  # Build-only: the backend's OS packages and Python venv (Dockerfile.deps).
+  # ./STARTUP.sh builds it when Dockerfile.deps or requirements.txt change,
+  # tagged with a hash of the two. By hand:
+  #   podman compose --profile build build backend-deps
+  backend-deps:
+    profiles: ["build"]
+    image: gwells-backend-deps:${BACKEND_DEPS_TAG:-latest}
+    build:
+      context: ./app/backend
+      dockerfile: ./Dockerfile.deps
+
   backend:
     # working_dir: /backend
     build:
       context: ./app/backend
       dockerfile: ./Dockerfile
+      args:
+        DEPS_IMAGE: gwells-backend-deps:${BACKEND_DEPS_TAG:-latest}
     # env_file:
     # - path: ./.env.test
     #   required: false
@@ -200,9 +215,11 @@ services:
       GEOCODER_ADDRESS_API_BASE: https://geocoder.api.gov.bc.ca/addresses.json?
       LOCAL: "true"
       LOAD_FIXTURES: "true"
-    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && { python3 debugpy_gate.py 5678 5679 & } && python3 -m debugpy --listen 127.0.0.1:5679 manage.py runserver 0.0.0.0:8000 --noreload"
-    # volumes:
-    #   - ./app/backend:/app/backend
+    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && { python3 debugpy_gate.py 5678 5679 & } && python3 -m debugpy --listen 127.0.0.1:5679 manage.py runserver 0.0.0.0:8000"
+    # live code: Django's reloader polls the mount; debugpy follows each reloaded process
+    volumes:
+      - ./app/backend:/app/backend
+      - /app/backend/staticfiles
     healthcheck:
       test: timeout 3s bash -c 'true > /dev/tcp/127.0.0.1/8000'
       interval: 5s
@@ -229,7 +246,7 @@ services:
       KC_HTTP_PORT: 8080
       KC_HOSTNAME_STRICT: "false"
     volumes:
-      - ./.cw/keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./docker-realm.json:/opt/keycloak/data/import/realm.json:ro
     ports: ["127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"]
     networks:
       - gwells-network

@@ -151,7 +151,7 @@ The backend container runs Django under [debugpy](https://github.com/microsoft/d
    - **Full stack**: the container backend and Chrome together.
 3. Press `F5`.
 
-The backend runs with `--noreload`, so after editing backend code re-run `./STARTUP.sh` (the image rebuild takes a few seconds) and attach again. Frontend edits hot-reload.
+Backend and frontend edits reload on save. `app/backend` is mounted into the backend container, and Django's reloader restarts on edits. The debugger stays attached across reloads (debugpy follows the restarted process), and breakpoints keep working. Changes to `requirements.txt` still need `./STARTUP.sh`. Frontend edits hot-reload through Vite.
 
 If you changed `API_DEBUG_PORT` or `WEB_PORT`, update the ports in `launch.json` to match. [More about debugging in VS Code.](https://code.visualstudio.com/docs/editor/debugging)
 
@@ -278,22 +278,16 @@ More documentation for the repository can be found in the following places
 
 ### Dev Environment
 
-Current processes are set so that a PR merged into `main` branch will automatically trigger a deployment into the dev environment via github webhooks.
+A push to `main` (a merged PR) builds the images in the tools namespace, and dev redeploys from them. The `openshift-build` GitHub Actions workflow (`.github/workflows/openshift-build.yaml`) starts the OpenShift builds for `gwells-backend-deps`, `gwells-backend`, `gwells-frontend`, `gwells-pg14`, `gwells-minio` and `nginx-tilecache`, each only when its source changed since its last good build (so the dev database restarts only when `app/database` changes). A newer push cancels builds of the same image still in progress, and the results are posted as a comment on the merged PR. Run it by hand from the Actions tab, with `force` listing images to rebuild anyway (or `all`). See [DOCKER_CACHING.md](/DOCKER_CACHING.md#backend-dependency-image).
 
-#### Editing webhook settings - Github
+#### Setup
 
-- To edit the deployment webhook in github, as an admin, go to the settings tab.
-
-- Then go to the webhooks tab.
-
-- Find a webhook link with the following pattern:
-  `https://api.silver.devops.gov.bc.ca:6443/apis/build.openshift.io/v1/namespaces/26e83e-tools/buildconfigs/gwells-frontend/webhooks/<<SECRET KEY>>/github`
-
-There are currently two webhooks, both pointing to the tools instance in openshift. One for backend and another for frontend. Note that the URLs have a path variable near the end, which corresponds to a secret key that openshift uses to identify the endpoint.
-
-#### Editing webhook settings - Openshift
-
-The webhook secret key value can be modified in Openshift. Under the tools namespace, Workload → Secrets → github-build-webhook is where the key resides, under the key name "WebHookSecretKey"
+1. In the tools namespace: `oc apply -f openshift/github-actions.tools.rbac.yaml` (a service account that may only start, follow and cancel those builds).
+2. Add repository secrets (Settings → Secrets and variables → Actions):
+   - `OPENSHIFT_SERVER`: `https://api.silver.devops.gov.bc.ca:6443`
+   - `OPENSHIFT_TOKEN`: `oc -n 26e83e-tools get secret github-actions-token -o jsonpath='{.data.token}' | base64 -d`
+3. Apply the BuildConfigs, which no longer have webhook or ConfigChange triggers: `openshift/gwells-backend.tools.bc.yaml`, `gwells-frontend.tools.bc.yaml`, `pg14.tools.bc.yaml`, `gwells-minio.tools.bc.yaml` and `pg_tileserv/nginx-tilecache.tools.bc.yaml`. The first workflow run afterwards builds every image once.
+4. Delete the old OpenShift build webhooks in the GitHub repository settings (Settings → Webhooks, URLs like `https://api.silver.devops.gov.bc.ca:6443/apis/build.openshift.io/v1/namespaces/26e83e-tools/buildconfigs/gwells-frontend/webhooks/<<SECRET KEY>>/github`), and the `github-build-webhook` secret in the tools namespace, which no BuildConfig uses any more.
 
 ### Deploy to TEST/PROD
 

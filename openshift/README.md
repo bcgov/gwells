@@ -12,9 +12,12 @@ oc process -f <file name>.yaml -p PARAM1=VALUE1 -p PARAM2=VALUE2 | oc apply -f -
 
 ### Python
 
-GWELLS uses a base image `ubi8/python-38` with GDAL installed.  Since installing GDAL can take some time, it is not re-built and re-installed for every pipeline run.  The image should be built before running the pipeline. Other python packages will be installed during normal pipeline runs.
+The backend builds in two steps so pushes don't reinstall GDAL and the Python packages every time:
 
-The repo contains the BuildConfig used to build the base container image.  In the `openshift/ocp4/docker/backend` directory, run `oc4 apply -f gwells-python.bc.yaml -n 26e83e-tools`. Start the build with `oc start-build`.
+- `gwells-backend-deps` (`app/backend/Dockerfile.deps`): OS packages and the Python venv.
+- `gwells-backend` (`app/backend/Dockerfile`): the code on top of it.
+
+Both are in `gwells-backend.tools.bc.yaml`. The `openshift-build` GitHub Actions workflow starts them, like every image built in the tools namespace, on pushes to `main` that change their source (the deps image only when `Dockerfile.deps` or `requirements.txt` changed). It logs in as the service account in `github-actions.tools.rbac.yaml`. By hand: `oc -n 26e83e-tools start-build gwells-backend-deps`, then `gwells-backend`. See [DOCKER_CACHING.md](../DOCKER_CACHING.md#backend-dependency-image).
 
 ### PostgreSQL/PostGIS
 

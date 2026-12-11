@@ -1,0 +1,34 @@
+name: OpenShift build
+description: Log in to OpenShift and run .github/scripts/openshift-build.sh for one image
+inputs:
+  image:
+    description: deps, backend, frontend, database, minio or tilecache
+    required: true
+  force:
+    description: Space-separated images to build even if unchanged, or "all"
+    default: ""
+  server:
+    required: true
+  token:
+    required: true
+outputs:
+  result:
+    description: built or up-to-date
+    value: ${{ steps.build.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - uses: redhat-actions/openshift-tools-installer@v1
+      with:
+        oc: "4"
+    - shell: bash
+      run: oc login --server="$SERVER" --token="$TOKEN"
+      env:
+        SERVER: ${{ inputs.server }}
+        TOKEN: ${{ inputs.token }}
+    - id: build
+      shell: bash
+      run: .github/scripts/openshift-build.sh "$IMAGE"
+      env:
+        IMAGE: ${{ inputs.image }}
+        FORCE: ${{ inputs.force }}

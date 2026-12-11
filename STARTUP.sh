@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start gwells in podman containers. See cw.json for ports and local values.
+# Start gwells in podman containers. Ports and local values come from env vars with defaults in docker-compose.yml.
 #   ./STARTUP.sh                  start everything in containers
 #   ./STARTUP.sh local frontend   run the frontend on this machine
 #   ./STARTUP.sh setup-backend    once: the backend's Python environment (macOS, needs brew gdal)
@@ -36,6 +36,21 @@ export VITE_FRONTEND_TILE_URL="${VITE_FRONTEND_TILE_URL:-http://localhost:$TILES
 # Services started by default; pgadmin and caddy are not needed to run the app.
 SERVICES="db minio-public minio-private tileserv keycloak backend frontend"
 
+# The backend's dependency image (app/backend/Dockerfile.deps) is tagged with a
+# hash of the files it is built from, so it is rebuilt only when they change and
+# can be shared by every checkout on this machine.
+BACKEND_DEPS_TAG="$(cat app/backend/Dockerfile.deps app/backend/requirements.txt | shasum -a 256 | cut -c1-12)"
+export BACKEND_DEPS_TAG
+
+build_backend_deps() {
+  if ! podman image exists "gwells-backend-deps:$BACKEND_DEPS_TAG"; then
+    echo "building backend dependency image gwells-backend-deps:$BACKEND_DEPS_TAG"
+    podman compose --profile build build backend-deps
+  fi
+  # For podman compose commands run without this script (no BACKEND_DEPS_TAG).
+  podman tag "gwells-backend-deps:$BACKEND_DEPS_TAG" gwells-backend-deps:latest
+}
+
 wait_for() { # name url
   printf 'waiting for %s ' "$1"
   i=0
@@ -50,6 +65,7 @@ wait_for() { # name url
 
 case "${1:-start}" in
   start)
+    build_backend_deps
     # shellcheck disable=SC2086
     podman compose up -d --build $SERVICES
     wait_for backend "http://localhost:$API_PORT/gwells/api/v2/config"
@@ -98,7 +114,7 @@ case "${1:-start}" in
         .venv/bin/python debugpy_gate.py "$API_DEBUG_PORT" "$((API_DEBUG_PORT + 1000))" &
         trap 'kill $! 2>/dev/null' EXIT
         .venv/bin/python -m debugpy --listen "127.0.0.1:$((API_DEBUG_PORT + 1000))" \
-          manage.py runserver "0.0.0.0:$API_PORT" --noreload
+          manage.py runserver "0.0.0.0:$API_PORT"
         ;;
       *)
         echo "usage: $0 local frontend|backend" >&2

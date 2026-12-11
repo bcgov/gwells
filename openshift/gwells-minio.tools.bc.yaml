@@ -1,0 +1,36 @@
+# Started by .github/workflows/openshift-build.yaml (the minio job) when
+# openshift/docker/minio changes. The MinIO deployments use gwells-minio:latest.
+kind: ImageStream
+apiVersion: image.openshift.io/v1
+metadata:
+  name: gwells-minio
+  namespace: 26e83e-tools
+  labels:
+    app: gwells-minio
+---
+kind: BuildConfig
+apiVersion: build.openshift.io/v1
+metadata:
+  name: gwells-minio
+  namespace: 26e83e-tools
+  labels:
+    app: gwells-minio
+spec:
+  output:
+    to:
+      kind: ImageStreamTag
+      name: "gwells-minio:latest"
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  source:
+    type: Git
+    git:
+      uri: "https://www.github.com/bcgov/gwells.git"
+      ref: main
+    contextDir: openshift/docker/minio
+  triggers: []
+  runPolicy: SerialLatestOnly

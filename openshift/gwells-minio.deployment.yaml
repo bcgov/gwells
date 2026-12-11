@@ -11,6 +11,9 @@ parameters:
   - name: ENV
     description: Use dev, test, or prod
     required: true
+  - name: IMAGE_TAG
+    description: gwells-minio tag in 26e83e-tools to run and redeploy on (latest is rebuilt on pushes to main)
+    value: latest
 # ----------------- DEPLOYMENT -----------------
 objects:
   - kind: Deployment
@@ -19,6 +22,10 @@ objects:
       labels:
         name: gwells-minio-${ENV}
       name: gwells-minio-${ENV}
+      annotations:
+        image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "gwells-minio:${IMAGE_TAG}",
+          "namespace": "26e83e-tools"}, "fieldPath": "spec.template.spec.containers[?(@.name==\"gwells-minio-${ENV}\")].image",
+          "pause": false}]'
     spec:
       progressDeadlineSeconds: 600
       replicas: 1
@@ -57,7 +64,7 @@ objects:
                   name: gwells-minio-secrets
             - name: MINIO_DATA_DIR
               value: /opt/minio/s3/data
-            image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-minio:latest
+            image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-minio:${IMAGE_TAG}
             imagePullPolicy: Always
             name: gwells-minio-${ENV}
             ports:
