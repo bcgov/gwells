@@ -1,0 +1,156 @@
+name: OpenShift image builds
+
+# Builds the images in 26e83e-tools on pushes to main, replacing the old GitHub
+# webhooks on the BuildConfigs. Each image is rebuilt only when its source
+# changed since its last good build (see .github/scripts/openshift-build.sh),
+# so for example the dev database redeploys only when app/database changes.
+# A newer push cancels the in-progress build of the same image (both the job
+# here and the OpenShift build), and the results are posted back to the pull
+# request that was merged.
+#
+# Needs repository secrets OPENSHIFT_SERVER and OPENSHIFT_TOKEN (the token of
+# the github-actions service account in openshift/github-actions.tools.rbac.yaml).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Images to rebuild even if unchanged, space-separated: deps backend frontend database minio, or "all"'
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  NAMESPACE: 26e83e-tools
+  GIT_SHA: ${{ github.sha }}
+
+jobs:
+  backend-deps:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: openshift-build-backend-deps
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.build.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: ./.github/actions/openshift-build
+        with:
+          image: deps
+          force: ${{ inputs.force }}
+          server: ${{ secrets.OPENSHIFT_SERVER }}
+          token: ${{ secrets.OPENSHIFT_TOKEN }}
+
+  backend:
+    needs: backend-deps
+    runs-on: ubuntu-latest
+    concurrency:
+      group: openshift-build-backend
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.build.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: ./.github/actions/openshift-build
+        with:
+          image: backend
+          force: ${{ format('{0} {1}', inputs.force, needs.backend-deps.outputs.result == 'built' && 'backend' || '') }}
+          server: ${{ secrets.OPENSHIFT_SERVER }}
+          token: ${{ secrets.OPENSHIFT_TOKEN }}
+
+  frontend:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: openshift-build-frontend
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.build.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: ./.github/actions/openshift-build
+        with:
+          image: frontend
+          force: ${{ inputs.force }}
+          server: ${{ secrets.OPENSHIFT_SERVER }}
+          token: ${{ secrets.OPENSHIFT_TOKEN }}
+
+  database:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: openshift-build-database
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.build.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: ./.github/actions/openshift-build
+        with:
+          image: database
+          force: ${{ inputs.force }}
+          server: ${{ secrets.OPENSHIFT_SERVER }}
+          token: ${{ secrets.OPENSHIFT_TOKEN }}
+
+  minio:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: openshift-build-minio
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.build.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: ./.github/actions/openshift-build
+        with:
+          image: minio
+          force: ${{ inputs.force }}
+          server: ${{ secrets.OPENSHIFT_SERVER }}
+          token: ${{ secrets.OPENSHIFT_TOKEN }}
+
+
+  report:
+    # Skip when superseded by a newer push; that run reports instead.
+    if: always() && !contains(needs.*.result, 'cancelled')
+    needs: [backend-deps, backend, frontend, database, minio]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Comment on the merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          pr=$(gh api "repos/${{ github.repository }}/commits/$GIT_SHA/pulls" --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then echo "no pull request for $GIT_SHA"; exit 0; fi
+          row() { # image job-result build-result
+            case "$2" in
+              success) icon="✅"; text="${3:-built}" ;;
+              skipped) icon="⏭️"; text="skipped" ;;
+              *)       icon="❌"; text="$2" ;;
+            esac
+            echo "| $1 | $icon $text |"
+          }
+          {
+            echo "### OpenShift image builds for ${GIT_SHA:0:7}"
+            echo
+            echo "| Image | Result |"
+            echo "|---|---|"
+            row gwells-backend-deps "${{ needs.backend-deps.result }}" "${{ needs.backend-deps.outputs.result }}"
+            row gwells-backend "${{ needs.backend.result }}" "${{ needs.backend.outputs.result }}"
+            row gwells-frontend "${{ needs.frontend.result }}" "${{ needs.frontend.outputs.result }}"
+            row gwells-pg14 "${{ needs.database.result }}" "${{ needs.database.outputs.result }}"
+            row gwells-minio "${{ needs.minio.result }}" "${{ needs.minio.outputs.result }}"
+            echo
+            echo "[Build logs]($RUN_URL)"
+          } > body.md
+          gh pr comment "$pr" --repo "${{ github.repository }}" --body-file body.md

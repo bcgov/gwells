@@ -1,8 +1,11 @@
-
+# Started by .github/workflows/openshift-build.yaml (the database job) when
+# app/database/Dockerfile or initdb.sh changes. It writes gwells-pg14:dev, which
+# only the dev database follows.
 apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
   name: gwells-pg14
+  namespace: 26e83e-tools
   labels:
     name: gwells-pg14
     part-of: gwells
@@ -11,6 +14,7 @@ apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   name: gwells-pg14
+  namespace: 26e83e-tools
   labels:
     app: gwells-pg14
     name: gwells-pg14
@@ -28,12 +32,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: 'gwells-pg14:latest'
+      name: 'gwells-pg14:dev'
   successfulBuildsHistoryLimit: 3
   failedBuildsHistoryLimit: 3
-  triggers:
-    - type: ConfigChange
-    - type: GitHub
-      github:
-        secretReference:
-          name: github-build-webhook
+  triggers: []

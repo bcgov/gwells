@@ -16,8 +16,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-public
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:${MINIO_PUBLIC_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_PUBLIC_CONSOLE_PORT:-9001}:9001"
     volumes:
       - ./data-public:/data
     environment:
@@ -36,8 +36,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-private
     ports:
-      - "9100:9000"
-      - "9101:9001"
+      - "127.0.0.1:${MINIO_PRIVATE_PORT:-9100}:9000"
+      - "127.0.0.1:${MINIO_PRIVATE_CONSOLE_PORT:-9101}:9001"
     volumes:
       - ./data-private:/data
     environment:
@@ -52,17 +52,20 @@ services:
   ###                                       CrunchyDB                                       ###
   #############################################################################################
   db:
-    platform: linux/x86_64
     build:
       context: ./app/database
       dockerfile: ./Dockerfile
+      args:
+        # STARTUP.sh picks postgis/postgis on amd64. imresamu/postgis is the same image
+        # built for amd64 and arm64, so it's the default for plain podman compose.
+        BASE_IMAGE: ${DB_BASE_IMAGE:-imresamu/postgis:14-3.5-alpine}
     hostname: db
     environment:
       POSTGRES_USER: gwells
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: gwells
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata-volume:/pgdata:z
       - type: bind
@@ -86,13 +89,10 @@ services:
       - db
     platform: linux/x86_64
     image: pramsey/pg_tileserv:20231005
-    env_file:
-      - path: ./.env
-        required: true
     environment:
       DATABASE_URL: "postgres://ftw_reader:${DATABASE_PASSWORD}@${GWELLS_SERVICE_HOST:-db}:${GWELLS_SERVICE_PORT:-5432}/gwells"
     ports:
-      - "7800:7800"
+      - "127.0.0.1:${TILESERV_PORT:-7800}:7800"
     entrypoint: sh -c "sleep 10; /app/pg_tileserv"
     networks:
       - gwells-network
@@ -101,40 +101,39 @@ services:
   #############################################################################################
   frontend:
     image: node:22.23.4
-    container_name: frontend
     profiles: [""]
     working_dir: /app/frontend
     environment:
       DEBUG: "True"
-      VITE_FRONTEND_TILE_URL: "http://localhost:7800"
-      VITE_AXIOS_BASE_URL: "http://localhost:8000/gwells/api/v2/"
+      VITE_USE_POLLING: "true"
+      VITE_FRONTEND_TILE_URL: "http://localhost:${TILESERV_PORT:-7800}"
+      VITE_AXIOS_BASE_URL: "http://localhost:${API_PORT:-8000}/gwells/api/v2/"
     command: /bin/bash -c "cd /frontend && npm install && npm run dev"
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
     volumes:
       - ./app/frontend:/frontend
-      - /app/frontend/node_modules/
+      - /frontend/node_modules
     depends_on:
       - backend
     networks:
       - gwells-network
 
   caddy:
-    container_name: caddy
     profiles: ["caddy"]
     build:
       context: ./app/frontend
       dockerfile: Dockerfile
     environment:
       NODE_ENV: development
-      VITE_FRONTEND_TILE_URL: "http://localhost:8080"
+      VITE_FRONTEND_TILE_URL: "http://localhost:${WEB_PORT:-8080}"
       VITE_AXIOS_BASE_URL: "/gwells/api/v2/"
       PORT: 8080
       LOG_LEVEL: info
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
     volumes: ["./app/frontend/Caddyfile:/etc/caddy/Caddyfile"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -147,13 +146,24 @@ services:
   #############################################################################################
   ###                                       Backend                                         ###
   #############################################################################################
+  # Build-only: the backend's OS packages and Python venv (Dockerfile.deps).
+  # ./STARTUP.sh builds it when Dockerfile.deps or requirements.txt change,
+  # tagged with a hash of the two. By hand:
+  #   podman compose --profile build build backend-deps
+  backend-deps:
+    profiles: ["build"]
+    image: gwells-backend-deps:${BACKEND_DEPS_TAG:-latest}
+    build:
+      context: ./app/backend
+      dockerfile: ./Dockerfile.deps
+
   backend:
-    platform: linux/x86_64
     # working_dir: /backend
     build:
       context: ./app/backend
       dockerfile: ./Dockerfile
-    container_name: backend
+      args:
+        DEPS_IMAGE: gwells-backend-deps:${BACKEND_DEPS_TAG:-latest}
     # env_file:
     # - path: ./.env.test
     #   required: false
@@ -183,11 +193,11 @@ services:
       SSO_CLIENT: gwells-4121
       SSO_TEST_AUDIENCE: gwells-api-tests-4820
       SSO_TEST_CLIENT: gwells-api-tests-4820
-      SSO_AUTH_HOST: https://test.loginproxy.gov.bc.ca/auth
+      SSO_AUTH_HOST: "${SSO_AUTH_HOST:-http://localhost:${KEYCLOAK_PORT:-8081}}"
       SSO_IDP_HINT: "undefined"
       SSO_PORT: 0
       SSO_REALM: standard
-      SSO_PUBKEY: ${SSO_PUBKEY}
+      SSO_PUBKEY: "${SSO_PUBKEY:-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2nIz1NqJrvE6Ux93aaG0CpavWclJ6NaiANgedfxLaWSmNvBFOEfBwcv3OenZzZedeC6T/lGzW2mNXHur2tSITbUk0/M5Qlek28pJ04sw3kJDo1XlcDRbEeGrcMhosQP2qTYVkRTWiG/j1PciQBKvEXML7FLq/A0C5c5P92OnmZoQfmrLO4LoTkYK5DZxIufjur45Exg2Szneq1VSrUShYSitZFGiNfmRCuEqJvCjocWY9u+7ovu9w1GZ7Z8gaReujxLrn9qbDsbKurjRVrHFOAAdPJytwdoYvQoaKx9oJYmRpV7SWswi9C49vQv5U+bdjU0XNnTG8etumC+02jYtjQIDAQAB}"
       S3_HOST: minio-public:9000
       S3_PRIVATE_HOST: minio-private:9001
       S3_PRIVATE_BUCKET: gwells
@@ -207,16 +217,18 @@ services:
       GEOCODER_ADDRESS_API_BASE: https://geocoder.api.gov.bc.ca/addresses.json?
       LOCAL: "true"
       LOAD_FIXTURES: "true"
-    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && python3 manage.py runserver 0.0.0.0:8000"
-    # volumes:
-    #   - ./app/backend:/app/backend
+    command: /bin/bash -c "python3 manage.py migrate --noinput && ./load_fixtures.sh all && python3 manage.py createinitialrevisions && { python3 debugpy_gate.py 5678 5679 & } && python3 -m debugpy --listen 127.0.0.1:5679 manage.py runserver 0.0.0.0:8000"
+    # live code: Django's reloader polls the mount; debugpy follows each reloaded process
+    volumes:
+      - ./app/backend:/app/backend
+      - /app/backend/staticfiles
     healthcheck:
       test: timeout 3s bash -c 'true > /dev/tcp/127.0.0.1/8000'
       interval: 5s
       timeout: 3s
       retries: 10
       start_period: 20s
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000", "127.0.0.1:${API_DEBUG_PORT:-5678}:5678"]
     depends_on:
       db:
         condition: service_healthy
@@ -227,11 +239,23 @@ services:
   #############################################################################################
   ###                                       Volumes                                         ###
   #############################################################################################
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./docker-realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports: ["127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"]
+    networks:
+      - gwells-network
   pgadmin:
-    container_name: gwells-pgadmin
-    image: dpage/pgadmin4
+    image: dpage/pgadmin4:9.9
     ports:
-      - 5050:80
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
     environment:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
       PGADMIN_DEFAULT_EMAIL: admin@gwells.com

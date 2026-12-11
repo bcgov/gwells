@@ -1,0 +1,56 @@
+# Service account for .github/workflows/openshift-build.yaml: it may start,
+# follow and cancel the gwells image builds in this namespace, nothing else.
+#
+#   oc apply -f github-actions.tools.rbac.yaml
+#   oc -n 26e83e-tools get secret github-actions-token -o jsonpath='{.data.token}' | base64 -d
+#
+# Store that token as the OPENSHIFT_TOKEN repository secret and the API URL
+# (https://api.silver.devops.gov.bc.ca:6443) as OPENSHIFT_SERVER.
+kind: ServiceAccount
+apiVersion: v1
+metadata:
+  name: github-actions
+  namespace: 26e83e-tools
+---
+kind: Secret
+apiVersion: v1
+type: kubernetes.io/service-account-token
+metadata:
+  name: github-actions-token
+  namespace: 26e83e-tools
+  annotations:
+    kubernetes.io/service-account.name: github-actions
+---
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: github-actions-builds
+  namespace: 26e83e-tools
+rules:
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs]
+    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio]
+    verbs: [get]
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs/instantiate]
+    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio]
+    verbs: [create]
+  - apiGroups: [build.openshift.io]
+    resources: [builds]
+    verbs: [get, list, watch, update, patch]
+  - apiGroups: [build.openshift.io]
+    resources: [builds/log]
+    verbs: [get]
+---
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: github-actions-builds
+  namespace: 26e83e-tools
+subjects:
+  - kind: ServiceAccount
+    name: github-actions
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: github-actions-builds

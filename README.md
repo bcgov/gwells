@@ -141,32 +141,19 @@ If you're encountering any issues with the build, ensure that your VPN is connec
 
 ### Running GWELLS in Debug Mode
 
-Ensure you have a `launch.json` file in the `.vscode` directory.
+The backend container runs Django under [debugpy](https://github.com/microsoft/debugpy), listening on `localhost:5678` (`API_DEBUG_PORT`). `.vscode/launch.json` has ready-made configurations; VS Code will offer the recommended Python/debugpy extensions from `.vscode/extensions.json`.
 
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Remote Django App",
-      "type": "python",
-      "request": "attach",
-      "pathMappings": [
-        {
-          "localRoot": "${workspaceFolder}/app/backend",
-          "remoteRoot": "/app/backend"
-        }
-      ],
-      "port": 3000,
-      "host": "localhost"
-    }
-  ]
-}
-```
+1. Start the stack: `./STARTUP.sh`
+2. In VS Code, open **Run and Debug** and pick one:
+   - **Backend: attach (container)**: breakpoints in `app/backend` while the backend runs in its container.
+   - **Backend: attach (./STARTUP.sh local backend)**: the same, when the backend runs on your machine instead (`./STARTUP.sh setup-backend` once, then `./STARTUP.sh local backend`).
+   - **Frontend: Chrome**: opens `http://localhost:8080/gwells/` with breakpoints in `app/frontend/src`.
+   - **Full stack**: the container backend and Chrome together.
+3. Press `F5`.
 
-In VS Code, press `F5` or go to **Run > Start Debugging** to run in debug mode.
+Backend and frontend edits reload on save. `app/backend` is mounted into the backend container, and Django's reloader restarts on edits. The debugger stays attached across reloads (debugpy follows the restarted process), and breakpoints keep working. Changes to `requirements.txt` still need `./STARTUP.sh`. Frontend edits hot-reload through Vite.
 
-You can now add breakpoints within GWELLS - [more information about debugging in VS Code here.](https://code.visualstudio.com/docs/editor/debugging)
+If you changed `API_DEBUG_PORT` or `WEB_PORT`, update the ports in `launch.json` to match. [More about debugging in VS Code.](https://code.visualstudio.com/docs/editor/debugging)
 
 ### Connecting to PGAdmin
 
@@ -229,6 +216,42 @@ Our production and staging environments run on an OpenShift container platform c
 
 ![GWELLS container diagram](pics/container_diagram.png)
 
+### Local containers
+
+What `docker-compose.yml` runs. `./STARTUP.sh` starts everything except the optional `caddy` and `pgadmin`.
+
+```mermaid
+flowchart LR
+  browser([Browser])
+
+  subgraph gwells-network
+    frontend["frontend<br/>Vite dev server, bind-mounts app/frontend<br/>:8080"]
+    caddy["caddy (optional, profile caddy)<br/>production build of the Vue app<br/>:8080"]
+    backend["backend<br/>Django REST API + admin, debugpy<br/>:8000, debug :5678"]
+    db[("db<br/>PostgreSQL 14 + PostGIS<br/>:5432")]
+    tileserv["tileserv<br/>pg_tileserv vector map tiles<br/>:7800"]
+    minioPub[("minio-public<br/>public documents (S3)<br/>:9000, console :9001")]
+    minioPriv[("minio-private<br/>private documents (S3)<br/>:9100, console :9101")]
+    keycloak["keycloak<br/>local sign-in, realm standard<br/>:8081"]
+    pgadmin["pgadmin (optional)<br/>:5050"]
+  end
+
+  browser -->|app| frontend
+  browser -.->|app| caddy
+  browser -->|/gwells/api/v2| backend
+  browser -->|map tiles| tileserv
+  browser -->|sign in| keycloak
+
+  caddy -.->|proxies API| backend
+  caddy -.->|proxies tiles| tileserv
+  backend -->|Django ORM| db
+  backend -->|documents| minioPub
+  backend -->|documents| minioPriv
+  backend -.->|realm public key at startup| keycloak
+  tileserv -->|ftw_reader| db
+  pgadmin --> db
+```
+
 ## Contributing
 
 Government employees, the public and members of the private sector are encouraged to contribute. Please read and follow our [Code of Conduct](https://github.com/bcgov/gwells/blob/master/CODE_OF_CONDUCT.md).
@@ -249,29 +272,26 @@ More documentation for the repository can be found in the following places
 
 - [Frontend](/app/frontend/README.md)
 - [OpenShift](/openshift/README.md)
+- [Docker image layer caching](/DOCKER_CACHING.md)
 
 ## New pipeline deployment instructions
 
 ### Dev Environment
 
-Current processes are set so that a PR merged into `main` branch will automatically trigger a deployment into the dev environment via github webhooks.
+A push to `main` (a merged PR) builds the images in the tools namespace, and dev redeploys from them. The `openshift-build` GitHub Actions workflow (`.github/workflows/openshift-build.yaml`) starts the OpenShift builds for `gwells-backend-deps`, `gwells-backend`, `gwells-frontend`, `gwells-pg14` and `gwells-minio`, each only when its source changed since its last good build (so the dev database restarts only when `app/database` changes). A newer push cancels builds of the same image still in progress, and the results are posted as a comment on the merged PR. Run it by hand from the Actions tab, with `force` listing images to rebuild anyway (or `all`). See [DOCKER_CACHING.md](/DOCKER_CACHING.md#backend-dependency-image).
 
-#### Editing webhook settings - Github
+#### Setup
 
-- To edit the deployment webhook in github, as an admin, go to the settings tab.
-
-- Then go to the webhooks tab.
-
-- Find a webhook link with the following pattern:
-  `https://api.silver.devops.gov.bc.ca:6443/apis/build.openshift.io/v1/namespaces/26e83e-tools/buildconfigs/gwells-frontend/webhooks/<<SECRET KEY>>/github`
-
-There are currently two webhooks, both pointing to the tools instance in openshift. One for backend and another for frontend. Note that the URLs have a path variable near the end, which corresponds to a secret key that openshift uses to identify the endpoint.
-
-#### Editing webhook settings - Openshift
-
-The webhook secret key value can be modified in Openshift. Under the tools namespace, Workload → Secrets → github-build-webhook is where the key resides, under the key name "WebHookSecretKey"
+1. In the tools namespace: `oc apply -f openshift/github-actions.tools.rbac.yaml` (a service account that may only start, follow and cancel those builds).
+2. Add repository secrets (Settings → Secrets and variables → Actions):
+   - `OPENSHIFT_SERVER`: `https://api.silver.devops.gov.bc.ca:6443`
+   - `OPENSHIFT_TOKEN`: `oc -n 26e83e-tools get secret github-actions-token -o jsonpath='{.data.token}' | base64 -d`
+3. Apply the BuildConfigs, which no longer have webhook or ConfigChange triggers: `openshift/gwells-backend.tools.bc.yaml`, `gwells-frontend.tools.bc.yaml`, `pg14.tools.bc.yaml`, and `gwells-minio.tools.bc.yaml`. The first workflow run afterwards builds every image once.
+4. Delete the old OpenShift build webhooks in the GitHub repository settings (Settings → Webhooks, URLs like `https://api.silver.devops.gov.bc.ca:6443/apis/build.openshift.io/v1/namespaces/26e83e-tools/buildconfigs/gwells-frontend/webhooks/<<SECRET KEY>>/github`), and the `github-build-webhook` secret in the tools namespace, which no BuildConfig uses any more.
 
 ### Deploy to TEST/PROD
+
+Builds only write tags that dev follows: `gwells-backend:latest` and `gwells-frontend:latest`, and `:dev` for `gwells-pg14` and `gwells-minio`. Test and prod follow `:test` and `:prod` for the backend and frontend (prod's frontend still follows `gwells-application:prod`). For pg14 and MinIO, test and prod still follow `:latest`, which no builds write to any more. The tile cache is the exception: its BuildConfig (not in the workflow) rebuilds `nginx-tilecache:latest` on nginx base image security patches, and every environment runs `:latest`. They are to move to `:test` and `:prod`, and those tags already point at the images test runs. An image reaches test or prod only when its tag is moved, by a promotion pipeline or by hand, for example `oc tag -n 26e83e-tools gwells-minio:dev gwells-minio:test`. The deployment templates in `openshift/` take a required `IMAGE_TAG` parameter for this.
 
 #### Steps to promote the current release in DEV to TEST:
 

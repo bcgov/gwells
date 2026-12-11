@@ -1,0 +1,38 @@
+# Dependency image for the backend: OS packages and the Python venv, no app
+# code. Rebuild it only when this file or requirements.txt changes; the app
+# image (Dockerfile) builds FROM it in seconds. See DOCKER_CACHING.md.
+#
+# Pin the base tags: the pip gdal package is compiled against the OS's
+# libgdal, so the two must move together.
+
+# Build stage: compilers and headers to build Python packages into a venv.
+FROM python:3.11.18-trixie AS build
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential libgdal-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
+
+RUN pip install --no-cache-dir pip==26.3 'setuptools<58.0' debugpy==1.8.22 ptvsd==4.3.2
+
+COPY requirements.txt /opt/venv/requirements.txt
+RUN pip install --no-cache-dir -r /opt/venv/requirements.txt
+
+# Fingerprint of what this image was built from. The app build (Dockerfile),
+# ./STARTUP.sh and the OpenShift deps watcher all compute the same hash.
+COPY Dockerfile.deps /tmp/Dockerfile.deps
+RUN cat /tmp/Dockerfile.deps /opt/venv/requirements.txt | sha256sum | cut -d' ' -f1 > /opt/venv/deps.sha256
+
+# Runtime stage: only the shared libraries and the venv.
+FROM python:3.11.18-slim-trixie
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gdal-bin postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
+
+WORKDIR /app/backend

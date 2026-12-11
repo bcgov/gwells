@@ -2,17 +2,38 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Remote Django App",
-      "type": "python",
+      "name": "Backend: attach (container)",
+      "type": "debugpy",
       "request": "attach",
+      "connect": { "host": "localhost", "port": 5678 },
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/app/backend",
           "remoteRoot": "/app/backend"
         }
       ],
-      "port": 3000,
-      "host": "localhost"
+      "justMyCode": true
+    },
+    {
+      "name": "Backend: attach (./STARTUP.sh local backend)",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": { "host": "localhost", "port": 5678 },
+      "justMyCode": true
+    },
+    {
+      "name": "Frontend: Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8080/gwells/",
+      "webRoot": "${workspaceFolder}/app/frontend"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack (container backend + Chrome)",
+      "configurations": ["Backend: attach (container)", "Frontend: Chrome"],
+      "stopAll": true
     }
   ]
 }
