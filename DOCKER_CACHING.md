@@ -98,6 +98,7 @@ flowchart TB
 ```
 
 - **`app/backend/Dockerfile.deps`:** OS packages and `/opt/venv`, no code. It records the sha256 of `Dockerfile.deps` + `requirements.txt` in `/opt/venv/deps.sha256`.
+  - OpenShift rewrites `Dockerfile.deps` (adding `ENV`/`LABEL` lines) before it builds, so on OpenShift the workflow script hashes the committed files and passes `--build-arg DEPS_HASH`. Local builds hash their own copy.
 - **`app/backend/Dockerfile`:** `ARG DEPS_IMAGE` / `FROM ${DEPS_IMAGE}`, then the code, permissions and `USER 1001`.
   - Its first step hashes its own `Dockerfile.deps` + `requirements.txt` and fails with "Rebuild it: ..." if that doesn't match the deps image, so a stale deps image can't ship.
 
