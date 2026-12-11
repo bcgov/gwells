@@ -69,7 +69,7 @@ flowchart TB
   subgraph gha["GitHub Actions: openshift-build.yaml, on push to main"]
     depsjob{"backend-deps job:<br/>source changed since<br/>last good build?"}
     appjob{"backend job: app/backend changed<br/>or deps rebuilt? waits for<br/>any running deps build"}
-    otherjobs{"frontend, database, minio,<br/>tilecache jobs: source changed<br/>since last good build?"}
+    otherjobs{"frontend, database,<br/>minio jobs: source changed<br/>since last good build?"}
     report["report job:<br/>comment on the merged PR"]
     depsjob --> appjob
     appjob --> report
@@ -82,8 +82,8 @@ flowchart TB
     depsist[("gwells-backend-deps:latest")]
     appbc["BuildConfig gwells-backend<br/>dockerStrategy.from = deps, ~20 s"]
     appist[("gwells-backend:latest")]
-    otherbc["BuildConfigs gwells-frontend,<br/>gwells-pg14, gwells-minio,<br/>nginx-tilecache"]
-    otherist[("their :latest images")]
+    otherbc["BuildConfigs gwells-frontend,<br/>gwells-pg14, gwells-minio"]
+    otherist[("gwells-frontend:latest,<br/>pg14 and minio :dev")]
     deploy["Deployments"]
     depsbc --> depsist -- from --> appbc --> appist --> deploy
     otherbc --> otherist --> deploy
@@ -116,7 +116,8 @@ flowchart TB
 | `frontend` | `gwells-frontend` (`gwells-frontend.tools.bc.yaml`) | `app/frontend` |
 | `database` | `gwells-pg14` (`pg14.tools.bc.yaml`) | `app/database/Dockerfile`, `initdb.sh` |
 | `minio` | `gwells-minio` (`gwells-minio.tools.bc.yaml`) | `openshift/docker/minio` |
-| `tilecache` | `nginx-tilecache` (`pg_tileserv/nginx-tilecache.tools.bc.yaml`) | `openshift/pg_tileserv/Dockerfile`, `nginx.conf` |
+
+The tile cache (`nginx-tilecache`) is not in the workflow. Its BuildConfig keeps its own image trigger, so it rebuilds `nginx-tilecache:latest` (from `nginx.conf` on `main`) whenever the `openshift/nginx:1.24-ubi9` base image gets a security patch, and dev, test and prod all run `:latest`.
 
 - **Change check:** the script hashes the git object ids of those paths at the pushed commit and compares that with the `SOURCE_HASH` of the BuildConfig's last complete build. It builds only if they differ (`oc start-build <bc> -e SOURCE_HASH=<hash> --commit=<sha>`). Because it compares with the last good build rather than the previous commit, a failed or cancelled build is redone by the next push. This matters most for images that redeploy something stateful: the dev database restarts only when `gwells-pg14` really changes.
 - **Forcing:** a manual run from the Actions tab takes `force`, a space-separated list of images to rebuild anyway (`deps backend ...`) or `all`.

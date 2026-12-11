@@ -12,8 +12,8 @@ parameters:
     description: Use dev, test, or prod
     required: true
   - name: IMAGE_TAG
-    description: gwells-minio tag in 26e83e-tools to run and redeploy on (latest is rebuilt on pushes to main)
-    value: latest
+    description: gwells-minio tag in 26e83e-tools to run and redeploy on. Use dev in dev (rebuilt on pushes to main), test in test and prod in prod
+    required: true
 # ----------------- DEPLOYMENT -----------------
 objects:
   - kind: Deployment

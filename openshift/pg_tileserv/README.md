@@ -10,7 +10,14 @@ The pg_tileserv config in pg_tileserv.dc.yaml requires a read only database user
 
 ### nginx (basic tile cache)
 
-nginx has been deployed as a basic tile cache. Its image, `nginx-tilecache`, is `Dockerfile` here (UBI nginx with `nginx.conf`), built by `nginx-tilecache.tools.bc.yaml`. The `openshift-build` GitHub Actions workflow rebuilds it on pushes to `main` that change `Dockerfile` or `nginx.conf`; by hand: `oc start-build nginx-tilecache -n 26e83e-tools`. The deployment has an image trigger on `nginx-tilecache:${IMAGE_TAG}` (template parameter, default `latest`), so it redeploys when that tag changes.
+nginx has been deployed as a basic tile cache. To build the nginx server and include the nginx.conf file located in this folder, run (from the GWELLS tools namespace):
+
+`oc start-build nginx-tilecache -n 26e83e-tools`
+
+The template `pg_tileserv.deployment.yaml` will now be able to pull the nginx-tilecache container image. This image should be rebuilt when edits are made to the nginx.conf file.
 
 To update the image, update the image stream then use the template `pg_tileserv.dc.yaml` with cli `oc process -f openshift/pg_tileserv/pg_tileserv.deployment.yaml -p NAME_SUFFIX=-<production, development, or staging> | oc apply -f -`
 
+### Note from recent cleaning
+
+I cannot find the BuildConfig associated with the tileserv. In the tools directory, there is a BC called nginx-tilecache. However, it isn't in the files.

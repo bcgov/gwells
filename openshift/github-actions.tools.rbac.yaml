@@ -29,11 +29,11 @@ metadata:
 rules:
   - apiGroups: [build.openshift.io]
     resources: [buildconfigs]
-    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio, nginx-tilecache]
+    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio]
     verbs: [get]
   - apiGroups: [build.openshift.io]
     resources: [buildconfigs/instantiate]
-    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio, nginx-tilecache]
+    resourceNames: [gwells-backend-deps, gwells-backend, gwells-frontend, gwells-pg14, gwells-minio]
     verbs: [create]
   - apiGroups: [build.openshift.io]
     resources: [builds]

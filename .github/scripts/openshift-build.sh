@@ -9,7 +9,6 @@
 #     frontend   gwells-frontend      app/frontend
 #     database   gwells-pg14          app/database/Dockerfile, initdb.sh
 #     minio      gwells-minio         openshift/docker/minio
-#     tilecache  nginx-tilecache      openshift/pg_tileserv/Dockerfile, nginx.conf
 #
 # The git object ids of those paths at GIT_SHA are hashed and compared with the
 # SOURCE_HASH of the BuildConfig's last complete build; the image is built only
@@ -65,9 +64,8 @@ case "$image" in
   frontend)  bc=gwells-frontend;     paths=(app/frontend) ;;
   database)  bc=gwells-pg14;         paths=(app/database/Dockerfile app/database/initdb.sh) ;;
   minio)     bc=gwells-minio;        paths=(openshift/docker/minio) ;;
-  tilecache) bc=nginx-tilecache;     paths=(openshift/pg_tileserv/Dockerfile openshift/pg_tileserv/nginx.conf) ;;
   *)
-    echo "usage: $0 deps|backend|frontend|database|minio|tilecache" >&2
+    echo "usage: $0 deps|backend|frontend|database|minio" >&2
     exit 2
     ;;
 esac
@@ -89,6 +87,16 @@ if [ "$image" = backend ]; then
     echo "waiting for gwells-backend-deps to finish..."
     sleep 10
   done
+fi
+
+if [ "$image" = database ] || [ "$image" = minio ]; then
+  # Test and prod still run gwells-pg14:latest and gwells-minio:latest, so
+  # these builds must only ever write :dev.
+  to=$(oc get bc "$bc" -o jsonpath='{.spec.output.to.name}')
+  if [ "$to" != "$bc:dev" ]; then
+    echo "$bc writes $to, not $bc:dev; apply openshift/*.tools.bc.yaml first" >&2
+    exit 1
+  fi
 fi
 
 cancel_in_progress "$bc"

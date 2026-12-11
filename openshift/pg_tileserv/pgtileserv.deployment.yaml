@@ -8,9 +8,6 @@ parameters:
   - name: NAME_SUFFIX
     description: Suffix for the deployment name, ex. "development", "staging",  or "production"
     required: true
-  - name: IMAGE_TAG
-    description: nginx-tilecache tag in 26e83e-tools to run and redeploy on (latest is rebuilt on pushes to main)
-    value: latest
 objects:
 # ----------------- DEPLOYMENT -------------------------------
 - apiVersion: apps/v1
@@ -19,10 +16,6 @@ objects:
     labels:
       app: pgtileserv
     name: pgtileserv
-    annotations:
-      image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "nginx-tilecache:${IMAGE_TAG}",
-        "namespace": "26e83e-tools"}, "fieldPath": "spec.template.spec.containers[?(@.name==\"nginx\")].image",
-        "pause": false}]'
   spec:
     selector:
       matchLabels:
@@ -38,8 +31,8 @@ objects:
           name: pgtileserv
       spec:
         containers:
-        - image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/nginx-tilecache:${IMAGE_TAG}
-          imagePullPolicy: Always
+        - image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/nginx-tilecache:latest
+          imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
             httpGet:

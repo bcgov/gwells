@@ -1,6 +1,6 @@
 # Started by .github/workflows/openshift-build.yaml (the database job) when
-# app/database/Dockerfile or initdb.sh changes; the dev database redeploys from
-# gwells-pg14:latest.
+# app/database/Dockerfile or initdb.sh changes. It writes gwells-pg14:dev, which
+# only the dev database follows.
 apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
@@ -32,7 +32,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: 'gwells-pg14:latest'
+      name: 'gwells-pg14:dev'
   successfulBuildsHistoryLimit: 3
   failedBuildsHistoryLimit: 3
   triggers: []

@@ -278,7 +278,7 @@ More documentation for the repository can be found in the following places
 
 ### Dev Environment
 
-A push to `main` (a merged PR) builds the images in the tools namespace, and dev redeploys from them. The `openshift-build` GitHub Actions workflow (`.github/workflows/openshift-build.yaml`) starts the OpenShift builds for `gwells-backend-deps`, `gwells-backend`, `gwells-frontend`, `gwells-pg14`, `gwells-minio` and `nginx-tilecache`, each only when its source changed since its last good build (so the dev database restarts only when `app/database` changes). A newer push cancels builds of the same image still in progress, and the results are posted as a comment on the merged PR. Run it by hand from the Actions tab, with `force` listing images to rebuild anyway (or `all`). See [DOCKER_CACHING.md](/DOCKER_CACHING.md#backend-dependency-image).
+A push to `main` (a merged PR) builds the images in the tools namespace, and dev redeploys from them. The `openshift-build` GitHub Actions workflow (`.github/workflows/openshift-build.yaml`) starts the OpenShift builds for `gwells-backend-deps`, `gwells-backend`, `gwells-frontend`, `gwells-pg14` and `gwells-minio`, each only when its source changed since its last good build (so the dev database restarts only when `app/database` changes). A newer push cancels builds of the same image still in progress, and the results are posted as a comment on the merged PR. Run it by hand from the Actions tab, with `force` listing images to rebuild anyway (or `all`). See [DOCKER_CACHING.md](/DOCKER_CACHING.md#backend-dependency-image).
 
 #### Setup
 
@@ -286,10 +286,12 @@ A push to `main` (a merged PR) builds the images in the tools namespace, and dev
 2. Add repository secrets (Settings → Secrets and variables → Actions):
    - `OPENSHIFT_SERVER`: `https://api.silver.devops.gov.bc.ca:6443`
    - `OPENSHIFT_TOKEN`: `oc -n 26e83e-tools get secret github-actions-token -o jsonpath='{.data.token}' | base64 -d`
-3. Apply the BuildConfigs, which no longer have webhook or ConfigChange triggers: `openshift/gwells-backend.tools.bc.yaml`, `gwells-frontend.tools.bc.yaml`, `pg14.tools.bc.yaml`, `gwells-minio.tools.bc.yaml` and `pg_tileserv/nginx-tilecache.tools.bc.yaml`. The first workflow run afterwards builds every image once.
+3. Apply the BuildConfigs, which no longer have webhook or ConfigChange triggers: `openshift/gwells-backend.tools.bc.yaml`, `gwells-frontend.tools.bc.yaml`, `pg14.tools.bc.yaml`, and `gwells-minio.tools.bc.yaml`. The first workflow run afterwards builds every image once.
 4. Delete the old OpenShift build webhooks in the GitHub repository settings (Settings → Webhooks, URLs like `https://api.silver.devops.gov.bc.ca:6443/apis/build.openshift.io/v1/namespaces/26e83e-tools/buildconfigs/gwells-frontend/webhooks/<<SECRET KEY>>/github`), and the `github-build-webhook` secret in the tools namespace, which no BuildConfig uses any more.
 
 ### Deploy to TEST/PROD
+
+Builds only write tags that dev follows: `gwells-backend:latest` and `gwells-frontend:latest`, and `:dev` for `gwells-pg14` and `gwells-minio`. Test and prod follow `:test` and `:prod` for the backend and frontend (prod's frontend still follows `gwells-application:prod`). For pg14 and MinIO, test and prod still follow `:latest`, which no builds write to any more. The tile cache is the exception: its BuildConfig (not in the workflow) rebuilds `nginx-tilecache:latest` on nginx base image security patches, and every environment runs `:latest`. They are to move to `:test` and `:prod`, and those tags already point at the images test runs. An image reaches test or prod only when its tag is moved, by a promotion pipeline or by hand, for example `oc tag -n 26e83e-tools gwells-minio:dev gwells-minio:test`. The deployment templates in `openshift/` take a required `IMAGE_TAG` parameter for this.
 
 #### Steps to promote the current release in DEV to TEST:
 

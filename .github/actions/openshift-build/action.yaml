@@ -2,7 +2,7 @@ name: OpenShift build
 description: Log in to OpenShift and run .github/scripts/openshift-build.sh for one image
 inputs:
   image:
-    description: deps, backend, frontend, database, minio or tilecache
+    description: deps, backend, frontend, database or minio
     required: true
   force:
     description: Space-separated images to build even if unchanged, or "all"

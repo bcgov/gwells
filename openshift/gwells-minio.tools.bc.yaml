@@ -1,5 +1,5 @@
 # Started by .github/workflows/openshift-build.yaml (the minio job) when
-# openshift/docker/minio changes. The MinIO deployments use gwells-minio:latest.
+# openshift/docker/minio changes. It writes gwells-minio:dev, which only dev follows.
 kind: ImageStream
 apiVersion: image.openshift.io/v1
 metadata:
@@ -19,7 +19,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: "gwells-minio:latest"
+      name: "gwells-minio:dev"
   successfulBuildsHistoryLimit: 3
   failedBuildsHistoryLimit: 3
   strategy:
