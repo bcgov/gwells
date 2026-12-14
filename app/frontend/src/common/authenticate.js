@@ -173,9 +173,6 @@ export default {
               }
             } catch (error) {
               console.error('Failed to initialize adapter:', error)
-              // Still expose the instance so the login button is enabled and can report the failure.
-              commonStore.setKeycloak(instance)
-              resolve(instance)
             }
           }
         })

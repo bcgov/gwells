@@ -3,16 +3,11 @@ kind: Template
 metadata:
   name: gwells-frontend
   annotations:
-    description: Template for deploying gwells-frontend with the gwells-frontend image.
-# Prod still runs the older gwells-application:prod image stream until its promotion moves to gwells-frontend.
+    description: Template for deploying gwells-frontend with gwells-application image.
 labels:
   app: gwells-frontend
   app-name: gwells
   appver: gwells-frontend
-parameters:
-  - name: IMAGE_TAG
-    description: gwells-frontend tag in 26e83e-tools to run and redeploy on. Use latest in dev (rebuilt on pushes to main), test in test and prod in prod
-    required: true
 objects:
 # ----------------- DEPLOYMENT -----------------
   - kind: Deployment
@@ -22,7 +17,7 @@ objects:
         app: gwells-frontend
       name: gwells-frontend
       annotations:
-        image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "gwells-frontend:${IMAGE_TAG}",
+        image.openshift.io/triggers: '[{"from": {"kind": "ImageStreamTag", "name": "gwells-application:latest",
           "namespace": "26e83e-tools"}, "fieldPath": "spec.template.spec.containers[?(@.name==\"gwells-frontend\")].image",
           "paused": false}]'
     spec:
@@ -46,7 +41,7 @@ objects:
               value: https://gwells-frontend-26e83e-dev.apps.silver.devops.gov.bc.ca/gwells/tiles
             - name: VITE_AXIOS_BASE_URL
               value: https://gwells-backend-26e83e-dev.apps.silver.devops.gov.bc.ca/gwells/api/v2/
-            image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-frontend:${IMAGE_TAG}
+            image: image-registry.openshift-image-registry.svc:5000/26e83e-tools/gwells-application:latest
             imagePullPolicy: Always
             name: gwells-frontend
             ports:
