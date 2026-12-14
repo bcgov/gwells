@@ -458,6 +458,8 @@ export default {
   },
   methods: {
     addFiles (event) {
+      // should only upload one file at a time, so reset the store array before adding the new file
+      this.commonStore.resetUploadFiles()
       this.commonStore.addFiles(event.files)
     },
     removeFile (event) {

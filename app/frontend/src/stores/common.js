@@ -183,9 +183,6 @@ export const useCommonStore = defineStore('common', {
     uploadTheseFiles({ documentType, recordId, files, fileNames}) {
       this.filesUploading = true
 
-      // Driller documents are always private
-      const isPrivate = documentType === 'drillers' || this.isPrivate
-
       return files.reduce((previousPromise, file, i) => {
         return previousPromise.then(() => {
           let fileName
@@ -194,7 +191,8 @@ export const useCommonStore = defineStore('common', {
           // use override values if 'file' is a nested object
           if (file.file) {
             fileName = file.file.name
-            isPrivate = file.private
+            // Driller documents are always private
+            isPrivate = documentType === 'drillers' ? true : file.isPrivate
             fileObj = file.file
           } else {
             fileName = fileNames[i] || file.name
