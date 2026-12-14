@@ -20,12 +20,12 @@
         <i class="fa fa-circle-o-notch fa-spin"/>
       </div>
     </div>
-    <div v-else class="mt-4">
+    <div v-else>
       <!-- public documents -->
       <div v-if="error">
         {{error}}
       </div>
-      <DataTable rowHover stripedRows :value="files.private ? [...files.public, ...files.private] : [...files.public]">
+      <DataTable rowHover stripedRows :value="files.private ? [...files.public, ...files.private] : [...files.public]" :showHeaders="false">
         <Column field="well_number"/>
         <Column field="document_type">
           <template #body="{ data }">{{ callLongFormLabel(data.document_type) }}</template>
