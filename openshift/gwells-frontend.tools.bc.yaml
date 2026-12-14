@@ -1,5 +1,3 @@
-# Started by .github/workflows/openshift-build.yaml (the frontend job) when
-# app/frontend changes. It writes gwells-frontend:latest, which only dev follows.
 kind: BuildConfig
 apiVersion: build.openshift.io/v1
 metadata:
@@ -12,7 +10,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: "gwells-frontend:latest"
+      name: "gwells-application:latest"
   resources:
     limits:
       cpu: "2"
@@ -36,5 +34,10 @@ spec:
       uri: "https://www.github.com/bcgov/gwells.git"
       ref: main
     contextDir: app/frontend
-  triggers: []
+  triggers:
+    - type: ConfigChange
+    - type: GitHub
+      github:
+        secretReference:
+          name: github-build-webhook
   runPolicy: SerialLatestOnly
