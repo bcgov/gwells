@@ -16,8 +16,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-public
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.2:9000:9000"
+      - "127.0.0.2:9001:9001"
     volumes:
       - ./data-public:/data
     environment:
@@ -36,8 +36,8 @@ services:
       context: ./openshift/docker/minio/
     hostname: minio-private
     ports:
-      - "9100:9000"
-      - "9101:9001"
+      - "127.0.0.3:9000:9000"
+      - "127.0.0.3:9001:9001"
     volumes:
       - ./data-private:/data
     environment:

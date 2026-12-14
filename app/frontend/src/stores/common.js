@@ -180,24 +180,11 @@ export const useCommonStore = defineStore('common', {
           this.addError(error)
         })
     },
-    uploadFiles ({ documentType, recordId }) {
+    uploadTheseFiles({ documentType, recordId, files, fileNames}) {
       this.filesUploading = true
 
       // Driller documents are always private
       const isPrivate = documentType === 'drillers' || this.isPrivate
-
-      return this.files.reduce((previousPromise, file) => {
-        return previousPromise.then(() => {
-          return this._getUploadPromise(documentType, recordId, isPrivate, file.name, file)
-        })
-      }, Promise.resolve())
-    },
-    uploadTheseFiles({ documentType, recordId, files, fileNames}) {
-      this.filesUploading = true
-
-      if (documentType === 'drillers') {
-        throw new Error('This document type must be uploaded via uploadFiles.')
-      }
 
       return files.reduce((previousPromise, file, i) => {
         return previousPromise.then(() => {
@@ -217,6 +204,9 @@ export const useCommonStore = defineStore('common', {
         })
       }, Promise.resolve())
 
+    },
+    uploadFiles ({ documentType, recordId }) {
+      return this.uploadTheseFiles({ documentType, recordId, files: this.files, fileNames: []})
     },
     fileUploadSucceeded () {
       this.filesUploading = false

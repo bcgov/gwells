@@ -13,7 +13,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
 */
 <template>
   <form-subsection title="Attachments" :id="id" :isStaffEdit="isStaffEdit" :saveDisabled="saveDisabled">
-    <div v-if="uploadedFiles && uploadedFiles.private && uploadedFiles.public" class="table-responsive">
+    <div v-if="uploadedFiles?.private?.length > 0 || uploadedFiles?.public?.length > 0" class="table-responsive">
       <DataTable rowHover stripedRows :value="[...uploadedFiles.public, ...uploadedFiles.private]">
         <Column field="well_number"/>
         <Column field="document_type">
@@ -201,14 +201,6 @@ export default {
   },
   computed: {
     commonStore () { return useCommonStore() },
-    privateDocument: {
-      get: function () {
-        return this.commonStore.isPrivate
-      },
-      set: function (value) {
-        this.commonStore.setPrivate(value)
-      }
-    },
     computedAttachments () {
       return this.attachmentsData || []
     }
@@ -222,7 +214,7 @@ export default {
           if (newAttachment.file && newAttachment.file_name) {
             const uploadName = newAttachment.file_name.replace(/^WTN\s\d+_/, '')
             const newFileAdded = new File([newAttachment.file], uploadName, { type: newAttachment.file.type })
-            newFiles.push(newFileAdded)
+            newFiles.push({ file: newFileAdded, private: newAttachment.private })
           }
         })
         this.commonStore.setFiles(newFiles)
@@ -262,7 +254,8 @@ export default {
       if (entry.document_code &&
           entry.upload_date &&
           entry.file) {
-        file_name = `${WTN}${entry.document_code}_${entry.upload_date}.${entry.file.name.split('.')[1]}`
+        const extension = entry.file.name.slice(entry.file.name.lastIndexOf('.'))
+        file_name = `${WTN}${entry.document_code}_${entry.upload_date}${extension}`
       }
       this.attachmentsData[index].file_name = file_name
       if (this.attachmentsData[index].file_name !== null) { this.$emit('setFormValueChanged') }

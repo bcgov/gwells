@@ -76,14 +76,21 @@ If a new field(s) are needed for export, this export_databc.py has raw sql queri
 
 ### Connecting to Minio
 
-For gwells to interact with your local instance of Min.IO add the appropriate settings to your local machines `HOSTS` file:
+For gwells to interact with your local instance of Min.IO, add the following settings to your local machines `HOSTS` file:
 
 ```bash
-127.0.0.1 minio-public
-127.0.0.1 minio-private
+127.0.0.2 minio-public
+127.0.0.3 minio-private
 ```
 
-Files stored in your local Min.IO can generally be accessed without this step, but document uploads will fail.
+Then add 127.0.0.2 and 127.0.0.3 as loopback aliases. On Mac, the commands are:
+
+```bash
+sudo ifconfig lo0 alias 127.0.0.2 up
+sudo ifconfig lo0 alias 127.0.0.3 up
+```
+
+This temporarily adds the address (until the computer is shutdown). The loopback aliases can be added on startup using a LaunchDaemon; many tutorials are available online.
 
 ### Authentication
 
