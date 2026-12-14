@@ -35,7 +35,7 @@
               <div style="font-weight: bold;">Certification</div>
             </div>
           </div>
-          <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="form-group">
+          <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="form-group">
             <label for="issued-by">Issued by</label>
             <Select
               inputId="issued-by"
@@ -53,7 +53,7 @@
               v-model="qualificationForm.primary_certificate_no"
               required/>
           </responsive-grid>
-          <responsive-grid :cols="[2, 10]" gap="2" class="form-group font-bold mb-2">
+          <responsive-grid :cols="[2, 10]" :gap="2" class="form-group font-bold mb-2">
             <div>Select classification</div>
             <div class="flex flex-wrap lg:gap-4 gap-2 sm:flex-row">
               <RadioButtonGroup v-model="qualificationForm.subactivity.registries_subactivity_code">
@@ -64,7 +64,7 @@
               </RadioButtonGroup>
             </div>
           </responsive-grid>
-          <responsive-grid :cols="[12, 8]" :sm="12" gap="2" class="form-group mb-2">
+          <responsive-grid :cols="[12, 8]" :sm="12" :gap="2" class="form-group mb-2">
             <label class="font-bold">Qualified{{activity === 'DRILL' ? ' to drill' : '' }}</label>
             <div class=" grid lg:grid-cols-3">
               <div v-for="opt of formOptions.qualifications" :key="opt.value" class="flex items-center gap-2">
@@ -78,7 +78,7 @@
               </div>
             </div>
           </responsive-grid>
-          <responsive-grid :cols="[12, 4, 4]" gap="2" class="form-group block mb-2">
+          <responsive-grid :cols="[12, 4, 4]" :gap="2" class="form-group block mb-2">
             <h5>Adjudication</h5>
             <label class="col-span-1">Confirmed applicant is 19 years of age or older by reviewing</label>
             <Select
@@ -90,7 +90,7 @@
               placeholder="Please select an option"
               required/>
           </responsive-grid>
-          <responsive-grid :cols="2" gap="2" class="form-group mb-2">
+          <responsive-grid :cols="2" :gap="2" class="form-group mb-2">
             <label description="format: yyy-mm-dd" label="" invalid-feedback="Invalid date format">Date application received</label>
             <InputText type="date" v-model="qualificationForm.application_recieved_date" :state="pendingDateState"/>
           </responsive-grid>

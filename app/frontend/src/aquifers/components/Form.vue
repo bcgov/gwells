@@ -18,7 +18,7 @@
     <Message v-if="statusMessage" severity="info">
       {{statusMessage}}
     </Message>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="aquifer-status">Aquifer Status</label>
       <Select
         inputId="aquifer-status"
@@ -42,7 +42,7 @@
         </Message>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="aquifer_name">Aquifer name</label>
       <div>
         <InputText
@@ -68,7 +68,7 @@
         </Message>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="aquifer-location-description">Descriptive location</label>
       <div>
         <InputText
@@ -98,7 +98,7 @@
         </Message>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
         <label for="material">Material type</label>
         <div>
           <Select
@@ -130,7 +130,7 @@
           </Message>
         </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="aquifer-quality-concern">Quality concerns</label>
       <div>
         <Select
@@ -162,7 +162,7 @@
         </Message>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="known_water_use">Type of known water use</label>
       <div>
         <Select
@@ -194,7 +194,7 @@
         </small>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="notes">Comments</label>
       <div>
         <Textarea
@@ -209,7 +209,7 @@
         </Message>
       </div>
     </responsive-grid>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4">
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4">
       <label for="isPrivateCheckbox">Documents</label>
       <div>
         <FileUpload
@@ -241,7 +241,7 @@
     </div>
 
     <h4 class="mt-6">Resource Links</h4>
-    <responsive-grid :cols="[2, 4, 2, 4]" gap="6" class="mt-4"
+    <responsive-grid :cols="[2, 4, 2, 4]" :gap="6" class="mt-4"
       v-for="(resource, index) in record.resources" :key="index">
       <div>
         <label for="section">Section</label>
