@@ -264,24 +264,20 @@ router.replace = function replace (location) {
   })
 }
 
-router.beforeEach((to, from, next) => {
+router.beforeResolve(async to => {
   const commonStore = useCommonStore()
   if (!commonStore.keycloak) {
-    authenticate.authenticate().then((kc) => {
+    try {
+      const kc = await authenticate.authenticate()
       if (kc.authenticated) {
         Sentry.setUser({ username: kc.tokenParsed.preferred_username })
       }
-      nextTick(() => next())
-    }).catch((e) => {
+    } catch (e) {
       console.error('Authentication failed:', e)
       if (to.name !== 'wells-home') {
-        nextTick(() => next({ name: 'wells-home' }))
-      } else {
-        nextTick(() => next())
+        return { name: 'wells-home' }
       }
-    })
-  } else {
-    nextTick(() => next())
+    }
   }
 })
 
