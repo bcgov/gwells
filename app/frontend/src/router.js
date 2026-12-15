@@ -267,17 +267,27 @@ router.replace = function replace (location) {
 router.beforeResolve(async to => {
   const commonStore = useCommonStore()
   if (!commonStore.keycloak) {
+    // if no keycloak instance
     try {
       const kc = await authenticate.authenticate()
       if (kc.authenticated) {
+        // authenticated set user
         Sentry.setUser({ username: kc.tokenParsed.preferred_username })
       }
+      // continue navigation
+      return
     } catch (e) {
       console.error('Authentication failed:', e)
+      // if auth fails redirect to wells home
       if (to.name !== 'wells-home') {
         return { name: 'wells-home' }
+      } else {
+        return
       }
     }
+  } else {
+    // if keycloak already exists continue navigation
+    return
   }
 })
 
