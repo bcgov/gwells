@@ -183,16 +183,21 @@ export const useCommonStore = defineStore('common', {
     uploadTheseFiles({ documentType, recordId, files, fileNames}) {
       this.filesUploading = true
 
+      // Driller documents should always be private
+      const sharedIsPrivate = documentType === 'drillers' || this.isPrivate
+
       return files.reduce((previousPromise, file, i) => {
         return previousPromise.then(() => {
           let fileName
-          let isPrivate = this.isPrivate
+          let isPrivate = sharedIsPrivate
           let fileObj = file
           // use override values if 'file' is a nested object
           if (file.file) {
             fileName = file.file.name
-            // Driller documents are always private
-            isPrivate = documentType === 'drillers' ? true : file.isPrivate
+            // This follows previous logic where the
+            // nested value was always allowed to override
+            // the shared privacy setting
+            isPrivate = file.private
             fileObj = file.file
           } else {
             fileName = fileNames[i] || file.name
