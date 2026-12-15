@@ -113,7 +113,7 @@
           </responsive-grid>
         </Form>
 
-        <responsive-grid cols="12" class="p-12">
+        <responsive-grid :cols="12" class="p-12">
           <div>
             <div v-if="searchPerformed && !searchInProgress" class="w-full">
               <div class="flex gap-2 justify-between mb-2">
@@ -250,7 +250,7 @@ export default {
 
     return {
       sortBy: 'id',
-      sortDesc: false,
+      sortDesc: -1,
       search: query.search,
       searchResultsPerPage: 10,
       firstResult: 0,

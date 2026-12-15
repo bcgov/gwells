@@ -4,7 +4,7 @@
     <!-- Person details -->
     <div v-if="section === 'person' || section === 'all'">
       <Form @submit="submitPersonForm" @reset="formReset">
-        <responsive-grid :cols="6" gap="6" class="mb-4">
+        <responsive-grid :cols="6" :gap="6" class="mb-4">
           <label
             id="surnameInputGroup"
             for="surnameInput">Surname:
@@ -22,7 +22,7 @@
               required/>
           </label>
         </responsive-grid>
-        <responsive-grid :cols="6" gap="6" class="mb-4">
+        <responsive-grid :cols="6" :gap="6" class="mb-4">
           <label
             id="drillOrcsInputGroup"
             for="drillORCSInput">Well Driller ORCS:
@@ -54,7 +54,7 @@
     <!-- Contact information -->
     <div v-if="(section === 'contact' || section === 'all')">
       <Form @submit="submitContactForm">
-        <responsive-grid :cols="4" gap="6" class="mb-4">
+        <responsive-grid :cols="4" :gap="6" class="mb-4">
           <label
             id="emailInputGroup"
             for="emailInput">Email Address:

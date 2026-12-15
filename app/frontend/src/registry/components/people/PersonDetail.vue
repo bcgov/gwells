@@ -62,7 +62,7 @@
             :record="currentDriller.person_guid"
             @updated="editPerson = false; updateRecord()"
             @canceled="editPerson = false"></person-edit>
-          <responsive-grid :cols="[2, 4, 2, 4, 2, 4, 2, 4]" gap="2" v-if="!editPerson">
+          <responsive-grid :cols="[2, 4, 2, 4, 2, 4, 2, 4]" :gap="2" v-if="!editPerson">
             <div>Surname:</div>
             <div>{{ currentDriller.surname }}</div>
             <div>First name:</div>
@@ -135,7 +135,7 @@
           </div>
 
           <!-- Registration information -->
-          <responsive-grid :cols="[8, 4]" gap="2" class="items-center">
+          <responsive-grid :cols="[8, 4]" :gap="2" class="items-center">
             <h6 class="card-title mb-4">{{ registration.activity_description }} Registration Details</h6>
             <div class="flex justify-end">
               <Button
@@ -155,14 +155,14 @@
             @updated="editRegistration = 0; updateRecord()"
             @canceled="editRegistration = 0"></person-edit>
           <div v-if="editRegistration !== (index + 1)">
-            <responsive-grid :cols="3" gap="2" class="mb-6">
+            <responsive-grid :cols="3" :gap="2" class="mb-6">
               <div>Registration number:</div>
               <div>{{ registration.registration_no }}</div>
             </responsive-grid>
           </div>
 
           <!-- Company information -->
-          <responsive-grid :cols="[8, 4]" gap="2" class="items-center mb-2">
+          <responsive-grid :cols="[8, 4]" :gap="2" class="items-center mb-2">
             <h6 class="card-title mb-4">{{ registration.activity_description }} Company Information</h6>
             <div class="flex justify-end">
               <Button
@@ -181,7 +181,7 @@
             @updated="editCompany = 0; updateRecord()"
             @canceled="editCompany = 0"></person-edit>
           <div v-if="registration.organization && editCompany !== (index + 1)">
-            <responsive-grid :cols="3" gap="2">
+            <responsive-grid :cols="3" :gap="2">
               <div>Company name:</div>
               <div>{{ registration.organization.name }}</div>
               <div>Street address:</div>
