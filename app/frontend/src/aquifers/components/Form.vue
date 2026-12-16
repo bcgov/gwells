@@ -466,10 +466,10 @@ export default {
       debugger
     },
     addShapefile (event) {
-      debugger
+      this.commonStore.setShapefile(event.files[0])
     },
     removeShapefile () {
-      this.setShapefile(null)
+      this.commonStore.setShapefile(null)
     },
     addCodes (payload) { this.aquiferStore.addCodes(payload) },
     handleAddResource () {
