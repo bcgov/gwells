@@ -1,76 +1,78 @@
 <template>
-  <div class="flex items-center gap-2 mb-2">
-    <h6 class="text-sm font-semibold" id="changeHistoryTitle">Change History</h6>
-    <Button size="small" variant="outlined" :label="showHistory ? 'Hide' : 'Show'" @click="toggleHistory"/>
-  </div>
-
-  <div id="historyList">
-    <div v-if="loading" class="text-sm text-gray-500">
-      Loading history...
+  <div>
+    <div class="flex items-center gap-2 mb-2">
+      <h6 class="text-sm font-semibold" id="changeHistoryTitle">Change History</h6>
+      <Button size="small" variant="outlined" :label="showHistory ? 'Hide' : 'Show'" @click="toggleHistory"/>
     </div>
-    <div v-else>
-      <div class="mt-2" v-if="showHistory && (!history || !history.length)">
-        No history for this record.
+
+    <div id="historyList" class="">
+      <div v-if="loading" class="text-sm text-gray-500">
+        Loading history...
       </div>
-      <div class="mt-2" v-if="history && history.length && showHistory">
-        <div class="mt-4" v-for="(version, index) in history" :key="`history-version ${index}`" :id="`history-version-${index}`">
-          <div class="text-sm">
-            <span class="font-semibold">{{ version.user }}</span>
-                  {{ version.created ? "created" : "edited" }}
-                  {{ version.name ? version.name : 'record' }}
-                  {{ DateTime.fromISO(version.date).toLocaleString(DateTime.DATETIME_FULL) }}{{ version.created ? "." : ":" }}
-          </div>
-          <div class="ml-6">
-            <!-- compare current value to prev value, ignoring insignificant type changes (null to empty string) -->
-            <div v-for="(value, key) in version.diff" :key="`history-item-${key}-in-version ${index}`">
-              <div v-if="!(value === '' && version.prev[key] === null) && isTable(value)" class="mt-2">
-                <div>
-                  <span class="font-medium">
-                    {{ readable(formatKey(key)) }} changed to:
-                  </span>
-                </div>
-                <div v-if="value != null && value.length > 0">
-                  <DataTable
-                    :value="value"
-                    responsiveLayout="scroll"
-                    size="small"
-                    stripedRows
-                    class="border"
-                  >
-                    <Column
-                      v-for="(col, i) in Object.keys(value[0])"
-                      :key="i"
-                      :field="col"
-                      :header="readable(col)"
-                    />
-                  </DataTable>
-                </div>
-                <div v-else>
-                  None
-                </div>
-                <div class="mt-2">
-                  From:
-                  <div v-if="version.prev[key] != null && version.prev[key].length > 0">
+      <div v-else>
+        <div class="mt-2" v-if="showHistory && (!history || !history.length)">
+          No history for this record.
+        </div>
+        <div class="mt-2" v-if="history && history.length && showHistory">
+          <div class="mt-4" v-for="(version, index) in history" :key="`history-version ${index}`" :id="`history-version-${index}`">
+            <div class="text-sm">
+              <span class="font-semibold">{{ version.user }}</span>
+                    {{ version.created ? "created" : "edited" }}
+                    {{ version.name ? version.name : 'record' }}
+                    {{ DateTime.fromISO(version.date).toLocaleString(DateTime.DATETIME_FULL) }}{{ version.created ? "." : ":" }}
+            </div>
+            <div class="ml-6">
+              <!-- compare current value to prev value, ignoring insignificant type changes (null to empty string) -->
+              <div v-for="(value, key) in version.diff" :key="`history-item-${key}-in-version ${index}`">
+                <div v-if="!(value === '' && version.prev[key] === null) && isTable(value)" class="mt-2">
+                  <div>
+                    <span class="font-medium">
+                      {{ readable(formatKey(key)) }} changed to:
+                    </span>
+                  </div>
+                  <div v-if="value != null && value.length > 0">
                     <DataTable
-                      :value="version.prev[key]"
+                      :value="value"
                       responsiveLayout="scroll"
                       size="small"
                       stripedRows
-                      class="border mt-1"
+                      class="border"
                     >
                       <Column
-                        v-for="(col, i) in Object.keys(version.prev[key][0])"
+                        v-for="(col, i) in Object.keys(value[0])"
                         :key="i"
                         :field="col"
                         :header="readable(col)"
                       />
                     </DataTable>
                   </div>
-                  <div v-else class="text-gray-500">None</div>
+                  <div v-else>
+                    None
+                  </div>
+                  <div class="mt-2">
+                    From:
+                    <div v-if="version.prev[key] != null && version.prev[key].length > 0">
+                      <DataTable
+                        :value="version.prev[key]"
+                        responsiveLayout="scroll"
+                        size="small"
+                        stripedRows
+                        class="border mt-1"
+                      >
+                        <Column
+                          v-for="(col, i) in Object.keys(version.prev[key][0])"
+                          :key="i"
+                          :field="col"
+                          :header="readable(col)"
+                        />
+                      </DataTable>
+                    </div>
+                    <div v-else class="text-gray-500">None</div>
+                  </div>
                 </div>
-              </div>
-              <div v-else>
-                {{ readable(key) }} changed from {{ formatValue(booleanToYesNo(version.prev[key])) }} to {{ formatValue(booleanToYesNo(value)) }}
+                <div v-else>
+                  {{ readable(key) }} changed from {{ formatValue(booleanToYesNo(version.prev[key])) }} to {{ formatValue(booleanToYesNo(value)) }}
+                </div>
               </div>
             </div>
           </div>
@@ -97,7 +99,8 @@ export default {
     return {
       history: [],
       showHistory: false,
-      loading: false
+      loading: false,
+      DateTime
     }
   },
   computed: {
