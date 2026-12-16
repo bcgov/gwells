@@ -218,7 +218,6 @@
           name="documents"
           multiple
           :auto="false"
-          chooseLabel="Choose"
           @select="addFiles"
           @remove="removeFile"
           class="w-full"/>
@@ -369,6 +368,8 @@ export default {
     loadingFiles: Boolean,
     loadingData: Boolean
   },
+  // prevents file upload cancel from bubbling up to the form
+  emits: ['save', 'cancel', 'fetchFiles'],
   data () {
     const aquiferStatusOptions = [
       { value: 'unpublished', text: 'Unpublished' },
