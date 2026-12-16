@@ -13,7 +13,7 @@
   <Card class="container">
     <template #title>Add new applicant</template>
     <template #content>
-      <Form @submit="onFormSubmit()" @reset="onFormReset()">
+      <Form @submit="onFormSubmit" @reset="onFormReset">
         <h6 class="font-weight-bold mb-2">Personal Information</h6>
         <div class="mb-4 grid md:grid-cols-2 gap-4">
           <div class="grid grid-flow-col grid-rows-3">
@@ -110,18 +110,20 @@
         </div>
         <div class="mt-4">
           <h6 class="font-weight-bold mb-2">Attachments</h6>
-          <FileUpload name="files" :auto="false" @upload="onFormSubmit" v-model="files"/>
+          <FileUpload ref="uploader" name="files" mode="basic" :auto="false" multiple @select="addFiles"/>
           <div class="mt-4" v-if="commonStore.files.length > 0">
-            <Listbox v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</Listbox>
+            <ul>
+              <li v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</li>
+            </ul>
           </div>
         </div>
         <Card no-body class="mb-4 p-1 p-md-3" v-if="drillerForm.regType.some(x => x === 'DRILL' || x === 'PUMP')">
           <div>
             <Message :show="newOrgSuccess"
-                    dismissible
-                    severity="success"
-                    @dismissed="newOrgSuccess=false"
-                    class="mb-4">
+              dismissible
+              severity="success"
+              @dismissed="newOrgSuccess=false"
+              class="mb-4">
               Company added.
             </Message>
             <div class="text-right">
@@ -239,12 +241,15 @@
 </template>
 
 <script>
+import { ref } from 'vue'
 import APIErrorMessage from '@/common/components/APIErrorMessage.vue'
 import ApiService from '@/common/services/ApiService.js'
 import OrganizationAdd from '@/registry/components/people/OrganizationAdd.vue'
 import ApplicationAddEdit from '@/registry/components/people/ApplicationAddEdit.vue'
 import { useCommonStore } from '@/stores/common.js'
 import { useRegistryStore } from '@/stores/registry.js'
+
+const uploader = ref()
 
 export default {
   name: 'PersonDetailEdit',
@@ -310,22 +315,6 @@ export default {
         contact_email: (this.fieldErrors.contact_email && this.fieldErrors.contact_email.length) ? false : null
       }
     },
-    files: {
-      get: function () {
-        return this.commonStore.files
-      },
-      set: function (value) {
-        this.commonStore.setFiles(value)
-      }
-    },
-    privateDocument: {
-      get: function () {
-        return this.commonStore.isPrivate
-      },
-      set: function (value) {
-        this.commonStore.setPrivate(value)
-      }
-    },
     loading () { return this.registryStore.loading },
     error () { return this.registryStore.error }
   },
@@ -334,6 +323,9 @@ export default {
       this.fieldErrors = {
         contact_email: []
       }
+    },
+    addFiles (event) {
+      this.commonStore.addFiles(event.files)
     },
     onFormSubmit () {
       /**
@@ -391,16 +383,20 @@ export default {
           this.$router.push({ name: 'PersonDetail', params: { person_guid: response.data.person_guid } })
         }
         this.onFormReset()
+      }).catch((e) => {
+        const errors = e.response.data
+        for (const field in errors) {
+          this.fieldErrors[field] = errors[field]
+        }
+      }).finally(() => {
+        this.commonStore.resetUploadFiles()
+        uploader.value.clear()
       })
-        .catch((e) => {
-          const errors = e.response.data
-          for (const field in errors) {
-            this.fieldErrors[field] = errors[field]
-          }
-        })
     },
     onFormReset () {
       this.clearFieldErrors()
+      this.commonStore.resetUploadFiles()
+      uploader.value.clear()
       this.drillerForm = Object.assign({}, {
         person: {
           surname: '',
@@ -457,6 +453,9 @@ export default {
     }).catch(() => {
       this.orgListError = 'Unable to retrieve organization list.'
     })
+  },
+  beforeRouteLeave () {
+    this.commonStore.resetUploadFiles()
   }
 }
 </script>

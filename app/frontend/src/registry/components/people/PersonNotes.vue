@@ -268,7 +268,7 @@ export default {
       // focus the "submit" button in the confirm save note popup
       this.$refs.confirmSubmitConfirmBtn.$el.focus()
     }
-}
+  }
 }
 </script>
 
