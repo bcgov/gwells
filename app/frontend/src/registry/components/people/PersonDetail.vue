@@ -289,11 +289,7 @@
           </div>
           <div class="mt-4">
             <label>Upload Documents
-              <FileUpload
-                mode="basic"
-                :auto="false"
-                multiple
-              />
+              <FileUpload ref="uploader" mode="basic" :auto="false" multiple @select="addFiles"/>
               <div class="mt-4" v-if="commonStore.files.length > 0">
                 <ul>
                   <li v-for="(f, index) in commonStore.files" :key="index">{{f.name}}</li>
@@ -307,7 +303,7 @@
               :guid="currentDriller.person_guid"/>
           </div>
           <div class="mt-4 flex gap-2">
-            <Button label="Save" type="submit" @click="uploadAttachments()" :disabled="commonStore.files.length === 0" />
+            <Button label="Save" type="submit" @click="uploadAttachments" :disabled="commonStore.files.length === 0" />
             <Button label="Cancel" severity="secondary" @click="cancelUploadAttachments" />
           </div>
         </div>
@@ -325,6 +321,7 @@
 </template>
 
 <script>
+import { ref } from 'vue'
 import APIErrorMessage from '@/common/components/APIErrorMessage.vue'
 import PersonEdit from '@/registry/components/people/PersonEdit.vue'
 import PersonNotes from '@/registry/components/people/PersonNotes.vue'
@@ -335,6 +332,8 @@ import ApiService from '@/common/services/ApiService.js'
 import { useRegistryStore } from '@/stores/registry.js'
 import { useCommonStore } from '@/stores/common.js'
 import PersonDocuments from './PersonDocuments.vue'
+
+const uploader = ref()
 
 export default {
   name: 'person-detail',
@@ -384,14 +383,6 @@ export default {
     currentDriller () { return this.registryStore.currentDriller },
     searchResponse () { return this.registryStore.searchResponse },
     loading () { return this.registryStore.loading },
-    files: {
-      get: function () {
-        return this.commonStore.files
-      },
-      set: function (value) {
-        this.commonStore.setFiles(value)
-      }
-    },
     showSpinner () {
       return !this.currentDriller || this.loading || this.savingApplication
     },
@@ -457,6 +448,9 @@ export default {
     }
   },
   methods: {
+    addFiles (event) {
+      this.commonStore.addFiles(event.files)
+    },
     show (key) {
       return ((key === 'PUMP' && this.pumpApplication) || (key === 'DRILL' && this.drillApplication))
     },
@@ -514,7 +508,8 @@ export default {
       })
     },
     cancelUploadAttachments () {
-      this.commonStore.setFiles([])
+      this.commonStore.resetUploadFiles()
+      uploader.value.clear()
     },
     uploadAttachments () {
       if (this.commonStore.files.length > 0) {
@@ -529,6 +524,9 @@ export default {
           this.commonStore.fileUploadFail()
           console.error(error)
           window.scrollTo(0, 0)
+        }).finally(() => {
+          this.commonStore.resetUploadFiles()
+          uploader.value.clear()
         })
       }
     },
@@ -553,6 +551,9 @@ export default {
     }
     this.updateRecord()
     this.registryStore.fetchDrillerOptions()
+  },
+  beforeRouteLeave () {
+    this.commonStore.resetUploadFiles()
   }
 }
 </script>
