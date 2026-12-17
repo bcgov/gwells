@@ -131,10 +131,10 @@ export const useCommonStore = defineStore('common', {
       this.shapefileUploading = true
       return ApiService.post(url, formData)
         .then(() => {
-          this.setShapefileUploadSuccess()
+          this.shapefileUploadSucceeded()
         })
         .catch(e => {
-          this.setShapefileUploadFail()
+          this.shapefileUploadFailed()
           console.error('failed to save shapefile', e.response)
           this.shapefileUploadMessage = e.response.data.message || 'Server Error'
           throw e
@@ -249,7 +249,7 @@ export const useCommonStore = defineStore('common', {
     setFileUploadSuccess (payload) {
       this.fileUploadSuccess = payload
     },
-    setShapefileUploadSuccess () {
+    shapefileUploadSucceeded () {
       this.shapefileUploadSuccess = true
       this.shapefileUploadMessage = ''
       this.shapefileUploading = false
@@ -258,7 +258,7 @@ export const useCommonStore = defineStore('common', {
         this.shapefileUploadSuccess = false
       }, 5000)
     },
-    setShapefileUploadFail () {
+    shapefileUploadFailed () {
       this.shapefileUploading = false
       this.shapefileUploadSuccess = false
       this.shapefile = null
