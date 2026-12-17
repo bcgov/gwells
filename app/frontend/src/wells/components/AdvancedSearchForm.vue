@@ -120,7 +120,7 @@ const ADDITIONAL_FILTER_SECTIONS = [
        'surfaceSealDepth',
        'surfaceSealThickness',
        'surfaceSealMethod',
-       'backfillAboveSurfaceSeal',
+       'backfillType',
        'backfillDepth' ] },
   { header: 'Liner information',
     fields:

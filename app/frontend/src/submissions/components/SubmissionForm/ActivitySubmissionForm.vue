@@ -261,7 +261,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
         v-model:surfaceSealDepth="form.surface_seal_depth"
         v-model:surfaceSealThickness="form.surface_seal_thickness"
         v-model:surfaceSealMethod="form.surface_seal_method"
-        v-model:backfillAboveSurfaceSeal="form.backfill_type"
+        v-model:backfillType="form.backfill_type"
         v-model:backfillDepth="form.backfill_depth"
         :isStaffEdit="isStaffEdit"
         :saveDisabled="editSaveDisabled"

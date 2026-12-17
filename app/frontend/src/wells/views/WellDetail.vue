@@ -394,7 +394,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
           <legend class="w-full mb-2">Surface Seal and Backfill Details</legend>
           <responsive-grid :cols="12" :md="4">
             <span><b>Surface Seal Material:</b> {{ codeToDescription('surface_seal_materials', well.surface_seal_material) }}</span>
-            <span><b>Backfill Material Above Surface Seal:</b> {{ codeToDescription('surface_seal_materials', well.backfill_above_surface_seal) }}</span>
+            <span><b>Backfill Material Above Surface Seal:</b> {{ codeToDescription('surface_seal_materials', well.backfill_type) }}</span>
           </responsive-grid>
           <responsive-grid :cols="12" :md="4">
             <span><b>Surface Seal Installation Method:</b> {{ codeToDescription('surface_seal_methods', well.surface_seal_method) }}</span>
