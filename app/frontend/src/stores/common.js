@@ -131,12 +131,10 @@ export const useCommonStore = defineStore('common', {
       this.shapefileUploading = true
       return ApiService.post(url, formData)
         .then(() => {
-          this.shapefileUploadSuccess = true
-          this.shapefileUploadMessage = ''
+          this.shapefileUploadSucceeded()
         })
         .catch(e => {
-          this.shapefileUploading = false
-          this.shapefileUploadSuccess = false
+          this.shapefileUploadFailed()
           console.error('failed to save shapefile', e.response)
           this.shapefileUploadMessage = e.response.data.message || 'Server Error'
           throw e
@@ -242,14 +240,8 @@ export const useCommonStore = defineStore('common', {
       this.fileUploadErrors = []
       this.fileUploadError = false
     },
-    setShapefileUploadMessage (payload) {
-      this.shapefileUploadMessage = payload
-    },
     setFilesUploading (payload) {
       this.filesUploading = payload
-    },
-    setShapefileUploading (payload) {
-      this.shapefileUploading = payload
     },
     setFileUploadError (payload) {
       this.fileUploadError = payload
@@ -257,9 +249,19 @@ export const useCommonStore = defineStore('common', {
     setFileUploadSuccess (payload) {
       this.fileUploadSuccess = payload
     },
-    setShapefileUploadSuccess (payload) {
+    shapefileUploadSucceeded () {
+      this.shapefileUploadSuccess = true
+      this.shapefileUploadMessage = ''
       this.shapefileUploading = false
-      this.shapefileUploadSuccess = payload
+      this.shapefile = null
+      setTimeout(() => {
+        this.shapefileUploadSuccess = false
+      }, 5000)
+    },
+    shapefileUploadFailed () {
+      this.shapefileUploading = false
+      this.shapefileUploadSuccess = false
+      this.shapefile = null
     },
     addFiles (payload) {
       this.files.push(...payload)
