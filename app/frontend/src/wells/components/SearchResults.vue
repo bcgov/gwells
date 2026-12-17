@@ -15,7 +15,7 @@
   <div id="searchResults">
     <div class="grid grid-cols-12 mb-2">
       <div class="col-span-12 sm:col-span-4 form-inline">
-        Show <Select class="mx-1 inline-block w-full" v-model="limit" @input="setLimit($event)" :options="limitOptions" optionLabel="text" optionValue="value"/> results
+        Show <Select class="mx-1 inline-block w-full" v-model="wellsStore.searchLimit" @change="setLimit" :options="limitOptions" optionLabel="text" optionValue="value"/> results
       </div>
       <div class="col-span-12 sm:col-span-4 sm:col-start-9 flex flex-col justify-center items-end">
         <search-column-select
@@ -81,7 +81,7 @@
           </tr>
         </tbody>
         <tbody role="rowgroup" v-else>
-          <tr v-for="row in results" :key="row.well_tag_number" @mousedown="searchResultsRowClicked(row)">
+          <tr v-for="row in wellsStore.searchResults" :key="row.well_tag_number" @mousedown="searchResultsRowClicked(row)">
             <td v-for="column in columns" :key="column.id" class="data">
               <template v-if="column.param === 'well_tag_number'">
                 <router-link :to="{ name: 'wells-detail', params: {id: row.well_tag_number} }">{{ row.well_tag_number }}</router-link>
@@ -117,11 +117,17 @@
         </tbody>
       </table>
     </div>
-    <div class="my-4" v-if="resultCount > 0">
-      <div>Showing {{ this.offset + 1 }} to {{ Math.min(resultCount, this.offset + this.limit) }} of {{ resultCount }} {{ resultCount === 1 ? 'record' : 'records'}}.</div>
+    <div class="my-4" v-if="wellsStore.searchResultCount > 0">
+      <div>Showing {{ wellsStore.searchOffset + 1 }} to {{ Math.min(wellsStore.searchResultCount, wellsStore.searchOffset + wellsStore.searchLimit) }} of {{ wellsStore.searchResultCount }} {{ wellsStore.searchResultCount === 1 ? 'record' : 'records'}}.</div>
       <search-result-exports class="my-4" :field-data="searchFields" />
     </div>
-    <Paginator class="mt-4" :disabled="isBusy" :always-show="false" :totalRecords="resultCount" :rows="limit" @page="changePage($event)"/>
+    <Paginator
+      class="mt-4"
+      :disabled="isBusy"
+      :always-show="false"
+      :totalRecords="wellsStore.searchResultCount"
+      :rows="wellsStore.searchLimit"
+      @page="changePage($event)"/>
   </div>
 </template>
 
@@ -154,56 +160,49 @@ export default {
     }
   },
   computed: {
-    ...mapStores(useWellsStore),
-    limit () { return this.wellsStore ? this.wellsStore.searchLimit : 10 },
-    errors () { return this.wellsStore ? this.wellsStore.searchErrors : {} },
-    params () { return this.wellsStore ? this.wellsStore.searchParams : {} },
-    offset () { return this.wellsStore ? this.wellsStore.searchOffset : 0 },
-    ordering () { return this.wellsStore ? this.wellsStore.searchOrdering : '' },
-    pending () { return this.wellsStore ? this.wellsStore.pendingSearch : null },
-    resultFilters () { return this.wellsStore ? this.wellsStore.searchResultFilters : {} },
-    resultColumns () { return this.wellsStore ? this.wellsStore.searchResultColumns : [] },
-    resultCount () { return this.wellsStore ? this.wellsStore.searchResultCount : 0 },
-    results () { return this.wellsStore ? this.wellsStore.searchResults : null },
+    wellsStore () { return useWellsStore() },
     columns () {
-      return this.getFilterFields(this.resultColumns)
+      return this.getFilterFields(this.wellsStore.searchResultColumns)
     },
     orderingParam () {
       if (this.orderingDesc) {
-        return this.ordering.substr(1)
+        return this.wellsStore.searchOrdering.substr(1)
       } else {
-        return this.ordering
+        return this.wellsStore.searchOrdering
       }
     },
     orderingDesc () {
-      return this.ordering.startsWith('-')
+      return this.wellsStore.searchOrdering.startsWith('-')
     },
     columnCount () {
-      return this.resultColumns.length
+      return this.wellsStore.searchResultColumns.length
     },
     resultErrors () {
-      return this.errors.filter_group || {}
+      return this.wellsStore.searchErrors.filter_group || {}
     },
     hasResultErrors () {
       return Object.entries(this.resultErrors).length > 0
     },
     isBusy () {
-      return (this.pending !== null)
+      return (this.wellsStore.pendingSearch !== null)
     },
     isEmpty () {
-      return (!this.isBusy && this.results !== null && this.resultCount === 0)
+      return (!this.isBusy && this.wellsStore.searchResults !== null && this.wellsStore.searchResultCount === 0)
     },
     isReset () {
-      return (!this.isBusy && this.results === null)
+      return (!this.isBusy && this.wellsStore.searchResults === null)
     }
   },
   methods: {
-    setLimit (limit) {
-      this.wellsStore.setSearchLimit(limit)
+    setLimit (event) {
+      this.wellsStore.setSearchLimit(event.value)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
-    changePage (page) {
-      const offset = this.limit * (page.page - 1)
+    changePage (pageState) {
+      // pageState.page is 0-indexed
+      const page = pageState.page + 1
+      const offset = this.wellsStore.searchLimit * (page - 1)
+
       this.wellsStore.setSearchOffset(offset)
       this.wellsStore.searchWells({ trigger: FILTER_TRIGGER })
     },
@@ -221,7 +220,7 @@ export default {
     initFilterParams () {
       const filterParams = { ...this.emptyFilterParams }
 
-      Object.entries(this.resultFilters).forEach(([param, value]) => {
+      Object.entries(this.wellsStore.searchResultFilters).forEach(([param, value]) => {
         this.columns.forEach(column => {
           if (column.params.includes(param)) {
             filterParams[column.id] = { [param]: value }
@@ -264,27 +263,27 @@ export default {
     }
   },
   watch: {
-    resultColumns (newColumns, oldColumns) {
-      const removedColumnIds = oldColumns.filter(colId => !newColumns.includes(colId))
-      const removedWithFilters = removedColumnIds.filter(columnId => {
-        return this.filterParams[columnId] !== undefined && Object.entries(this.filterParams[columnId]).length > 0
-      })
-      if (removedWithFilters.length > 1) {
-        removedWithFilters.forEach(columnId => {
-          this.filterParams[columnId] = {}
-        })
-      }
-      if (removedWithFilters.length > 0) {
-        const lastFilterRemoved = removedWithFilters.slice(-1)[0]
-        // Call applyFilter to trigger reload
-        this.applyFilter({ id: lastFilterRemoved }, {})
-      }
-    },
-    resultFilters (newFilters) {
+    'wellsStore.searchResultFilters' (newFilters) {
       // on reset (empty filters), clear state
       if (Object.entries(newFilters).length === 0 && newFilters.constructor === Object) {
         this.clearFilterParams()
       }
+    }
+  },
+  'wellsStore.searchResultColumns' (newColumns, oldColumns) {
+    const removedColumnIds = oldColumns.filter(colId => !newColumns.includes(colId))
+    const removedWithFilters = removedColumnIds.filter(columnId => {
+      return this.filterParams[columnId] !== undefined && Object.entries(this.filterParams[columnId]).length > 0
+    })
+    if (removedWithFilters.length > 1) {
+      removedWithFilters.forEach(columnId => {
+        this.filterParams[columnId] = {}
+      })
+    }
+    if (removedWithFilters.length > 0) {
+      const lastFilterRemoved = removedWithFilters.slice(-1)[0]
+      // Call applyFilter to trigger reload
+      this.applyFilter({ id: lastFilterRemoved }, {})
     }
   },
   created () {
