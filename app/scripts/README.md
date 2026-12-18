@@ -1,0 +1,1 @@
+These scripts are not used in the app or referenced in READMEs outside of this folder. Before deleting, check the history of each script to see if any context can be gleaned for why it was written and whether it needs to be kept for future issues. (for example, certain data is lost and needs to be regenerated)

@@ -1,4 +1,5 @@
 # API Tests
+_As stated in the /tests README, these have not been updated to reflect any changes past 2024 and their functionality is unknown._
 
 The API tests use [Newman](https://www.npmjs.com/package/newman) to run the tests that are created in [Postman](https://www.getpostman.com).
 

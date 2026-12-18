@@ -1,4 +1,5 @@
 #!groovy
+// DEPRECATED: to be deleted after new GWELLS deployment
 
 import groovy.json.JsonOutput
 import bcgov.GitHubHelper
