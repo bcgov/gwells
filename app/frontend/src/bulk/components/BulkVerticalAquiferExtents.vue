@@ -13,7 +13,7 @@
 */
 
 <template>
-  <div id="bulk-vertical-aquifer-extents-screen">
+  <div id="bulk-vertical-aquifer-extents-screen" class="container p-1">
     <div class="container mb-4 !px-0">
       <Breadcrumb class="p-0" :model="breadcrumbs">
         <template #item="{ item }">
@@ -22,287 +22,293 @@
         </template>
       </Breadcrumb>
     </div>
-    <div class="container p-1" v-if="perms.verticalAquiferExtents">
-      <api-error v-if="apiError" :error="apiError"/>
+    <Card v-if="perms.verticalAquiferExtents">
+      <template #content>
+        <api-error v-if="apiError" :error="apiError"/>
 
-      <div class="border-b mb-4 pb-2 pt-2">
-        <h3>Aquifer Documents Bulk Upload</h3>
-      </div>
-      <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
-      <Message
-        v-if="showSaveSuccess"
-        class="my-3"
-        severity="success"
-      >
-        All documents uploaded for aquifers.
-      </Message>
-
-      <Card v-if="!file" id="instructions">
-        <template #header>
-          <h3 class="pt-4 px-4">Instructions</h3>
-        </template>
-        <template #content>
-          <div class="p-0 mb-4">
-            <p>
-              Please note that the data in the CSV must be for <strong>new</strong> vertical aquifer
-              extents.
-            </p>
-            <p>
-              If you want to modify existing vertical aquifer extents you will need to first find
-              your well and edit it. At the bottom of the well edit screen is a table which shows
-              the existing vertical aquifer extents. Click the “Edit” button to load a form where
-              you can alter the information.
-            </p>
-            <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
-            <ol>
-              <li>Only four columns</li>
-              <li>
-                The first column “A”
-                <ol type="a">
-                  <li>have “well_tag_number” in row one</li>
-                  <li>only contain numeric well tag numbers</li>
-                </ol>
-              </li>
-              <li>
-                The second column “B”
-                <ol type="a">
-                  <li>have “aquifer_id” in row one</li>
-                  <li>only contain numeric aquifer IDs</li>
-                </ol>
-              </li>
-              <li>
-                The third column “C”
-                <ol type="a">
-                  <li>have “from_depth” in row one</li>
-                  <li>only contain numeric values in metres</li>
-                </ol>
-              </li>
-              <li>
-                The fourth column “D”
-                <ol type="a">
-                  <li>have “to_depth” in row one</li>
-                  <li>only contain numeric values in metres</li>
-                </ol>
-              </li>
-            </ol>
+        <div>
+          <div class="pb-5 pt-2">
+            <h3>Aquifer Documents Bulk Upload</h3>
           </div>
-          <FileUpload
-            v-model="file"
-            name="fileUpload"
-            mode="basic"
-            :auto="false"
-            :disabled="isSaving"
-            @select="filePicked($event.files[0])"
-            class="items-center"
-          />
-        </template>
-      </Card>
+          <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
+          <div v-if="showSaveSuccess">
+            <Message
+              class="my-3"
+              severity="success"
+            >
+              <p class="m-0">
+                All documents uploaded for aquifers.
+              </p>
+            </Message>
+          </div>
 
-      <Message
-        v-if="showBuildingTable"
-        class="my-3"
-        severity="success"
-      >
-        Building table ...
-      </Message>
+          <div v-else>
+            <div v-if="!file" id="instructions" class="mb-4" title="Instructions">
+              <div class="p-0 mb-4">
+                <p>
+                  Please note that the data in the CSV must be for <strong>new</strong> vertical aquifer
+                  extents.
+                </p>
+                <p>
+                  If you want to modify existing vertical aquifer extents you will need to first find
+                  your well and edit it. At the bottom of the well edit screen is a table which shows
+                  the existing vertical aquifer extents. Click the “Edit” button to load a form where
+                  you can alter the information.
+                </p>
+                <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
+                <ol class="list-disc my-4 ml-8">
+                  <li>Only four columns</li>
+                  <li>
+                    The first column “A”
+                    <ul type="a">
+                      <li>have “well_tag_number” in row one</li>
+                      <li>only contain numeric well tag numbers</li>
+                    </ul>
+                  </li>
+                  <li>
+                    The second column “B”
+                    <ul type="a">
+                      <li>have “aquifer_id” in row one</li>
+                      <li>only contain numeric aquifer IDs</li>
+                    </ul>
+                  </li>
+                  <li>
+                    The third column “C”
+                    <ul type="a">
+                      <li>have “from_depth” in row one</li>
+                      <li>only contain numeric values in metres</li>
+                    </ul>
+                  </li>
+                  <li>
+                    The fourth column “D”
+                    <ul type="a">
+                      <li>have “to_depth” in row one</li>
+                      <li>only contain numeric values in metres</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
 
-      <Message
-        v-if="tooManyCSVRows"
-        class="my-3"
-        severity="error"
-      >
-        <p class="m-0">
-          The CSV file has too many records ({{numberOfCSVRows}}).
-          Performance will be an issue and your bulk upload may not work
-          for more than {{maxNumberOfRows}}.
-          Please break up the CSV file into smaller files.
-        </p>
-      </Message>
+              <div class="card flex flex-wrap gap-6 justify-between p-6">
+                <FileUpload
+                  accept="text/csv"
+                  :disabled="isSaving"
+                  :auto="false"
+                  ref="file"
+                  mode="basic"
+                  name="fileUpload"
+                  @select="onFileSelect"/>
+              </div>
+            </div>
+          </div>
 
-      <Card v-if="hasCSVErrors">
-        <template #content>
           <Message
             v-if="showBuildingTable"
             class="my-3"
-            severity="error"
+            severity="success"
           >
-            There were problems parsing the CSV file. Below are the list of errors encountered.
+            Building table ...
           </Message>
 
-          <DataTable
-            :value="csvErrorsTableData"
-            stripedRows
-            class="mb-4"
-          >
-            <Column field="rowNum" header="Row"></Column>
-            <Column field="errorMessage" header="Error"></Column>
-          </DataTable>
-        </template>
-      </Card>
-
-      <div v-if="!hasCSVErrors && hasDataToProcess">
-        <h4 class="mb-4">Data to process</h4>
-        <Message
-          class="my-3"
-          severity="success"
-        >
-          All {{numVerticalAquiferExtents}} vertical aquifer extents are valid. Review the changes below and then click “Submit” to create {{numVerticalAquiferExtents}} records.
-        </Message>
-        <div v-if="hasUnknownWellsOrAquifers" id="unknown-wells-or-aquifers">
           <Message
+            v-if="tooManyCSVRows"
             class="my-3"
             severity="error"
           >
-            The wells and aquifers listed below can not be found in the GWELLS database.
+            <p class="m-0">
+              The CSV file has too many records ({{numberOfCSVRows}}).
+              Performance will be an issue and your bulk upload may not work
+              for more than {{maxNumberOfRows}}.
+              Please break up the CSV file into smaller files.
+            </p>
           </Message>
 
-          <DataTable
-            class="errors"
-            :value="errorsTableData"
-            stripedRows
-          >
-            <Column field="aquiferId" header="Aquifer ID">
-              <template #body="{ data }">
-                <span :class="{ error: isUnknownAquifer(data.aquiferId) }">
-                  {{data.aquiferId}}
-                </span>
-              </template>
-            </Column>
-            <Column field="wellTagNumber" header="Well Tag Number">
-              <template #body="{ data }">
-                <span :class="{ error: isUnknownWell(data.wellTagNumber) }">
-                  {{data.wellTagNumber}}
-                </span>
-              </template>
-            </Column>
-          </DataTable>
-        </div>
-        <div v-else>
-          <Message
-            v-if="hasConflicts"
-            class="my-3"
-            severity="error"
-          >
-            <div>The CSV data conflits with existing vertical aquifer extents in the GWELLS database.</div>
-            <div>You can resolve the conflicts by either:</div>
-            <ol>
-              <li>Editing the CSV and re-uploading it</li>
-              <li>Click the well tag numbers below to edit the existing data</li>
-            </ol>
-          </Message>
+          <Card v-if="hasCSVErrors">
+            <template #content>
+              <Message
+                v-if="showBuildingTable"
+                class="my-3"
+                severity="error"
+              >
+                There were problems parsing the CSV file. Below are the list of errors encountered.
+              </Message>
 
-          <!-- // One table showing no conflicts -->
-          <!-- // Table below this one showing conflicts -->
-          <DataTable
-            v-if="!hasConflicts"
-            id="vertical-aquifer-extents"
-            :value="tableData"
-            stripedRows
-          >
-            <Column field="rowNum" header="Row Number">
-              <template #body="{ data }">
-                <span>
-                  {{data.rowNum}}
-                </span>
-              </template>
-            </Column>
-            <Column field="wellTagNumber" header="Well Tag Number">
-              <template #body="{ data }">
-                <router-link :to="{ name: 'well-aquifers', params: {wellTagNumber: data.wellTagNumber} }" target="_blank">
-                  {{data.wellTagNumber}}
-                </router-link>
-              </template>
-            </Column>
-            <Column field="aquiferId" header="Aquifer ID">
-              <template #body="{ data }">
-                <span>
-                  {{data.aquiferId}}
-                </span>
-              </template>
-            </Column>
-            <Column field="fromDepth" header="From Depth">
-              <template #body="{ data }">
-                <span>
-                  {{data.fromDepth.toFixed(2)}}
-                </span>
-              </template>
-            </Column>
-            <Column field="toDepth" header="To Depth">
-              <template #body="{ data }">
-                <span>
-                  {{data.toDepth === null ? '\u2014' : data.toDepth.toFixed(2)}}
-                </span>
-              </template>
-            </Column>
-          </DataTable>
-          <DataTable
-            v-if="hasConflicts"
-            id="vertical-aquifer-extents"
-            :value="tableData"
-            stripedRows
-          >
-            <Column field="rowNum" header="Row Number">
-              <template #body="{ data }">
-                <span>
-                  {{data.rowNum}}
-                </span>
-              </template>
-            </Column>
-            <Column field="wellTagNumber" header="Well Tag Number">
-              <template #body="{ data }">
-                <router-link :to="{ name: 'well-aquifers', params: {wellTagNumber: data.wellTagNumber} }" target="_blank">
-                  {{data.wellTagNumber}}
-                </router-link>
-              </template>
-            </Column>
-            <Column field="aquiferId" header="Aquifer ID">
-              <template #body="{ data }">
-                <span>
-                  {{data.aquiferId}}
-                </span>
-              </template>
-            </Column>
-            <Column field="fromDepth" header="From Depth">
-              <template #body="{ data }">
-                <span>
-                  {{data.fromDepth.toFixed(2)}}
-                </span>
-              </template>
-            </Column>
-            <Column field="toDepth" header="To Depth">
-              <template #body="{ data }">
-                <span>
-                  {{data.toDepth === null ? '\u2014' : data.toDepth.toFixed(2)}}
-                </span>
-              </template>
-            </Column>
-            <Column field="conflictMessage" header="Error">
-              <template #body="{ data }">
-                <span>
-                  {{data.conflictMessage}}
-                </span>
-              </template>
-            </Column>
-          </DataTable>
-        </div>
-      </div>
+              <DataTable
+                :value="csvErrorsTableData"
+                stripedRows
+                class="mb-4"
+              >
+                <Column field="rowNum" header="Row"></Column>
+                <Column field="errorMessage" header="Error"></Column>
+              </DataTable>
+            </template>
+          </Card>
 
-      <div class="mt-4">
-        <Button
-          v-if="showSubmitButton"
-          class="mr-4"
-          :disabled="isSaveButtonDisabled"
-          @click="save">
-          {{submitButtonLabel}}
-        </Button>
-        <Button
-          v-if="showResetButton"
-          severity="secondary"
-          @click="restart">
-          {{showSaveSuccess ? 'Upload another CSV' : 'Reset'}}
-        </Button>
-      </div>
-    </div>
+          <div v-if="!hasCSVErrors && hasDataToProcess">
+            <h4 class="mb-4">Data to process</h4>
+            <Message
+              class="my-3"
+              severity="success"
+            >
+              All {{numVerticalAquiferExtents}} vertical aquifer extents are valid. Review the changes below and then click “Submit” to create {{numVerticalAquiferExtents}} records.
+            </Message>
+            <div v-if="hasUnknownWellsOrAquifers" id="unknown-wells-or-aquifers">
+              <Message
+                class="my-3"
+                severity="error"
+              >
+                The wells and aquifers listed below can not be found in the GWELLS database.
+              </Message>
+
+              <DataTable
+                class="errors"
+                :value="errorsTableData"
+                stripedRows
+              >
+                <Column field="aquiferId" header="Aquifer ID">
+                  <template #body="{ data }">
+                    <span :class="{ error: isUnknownAquifer(data.aquiferId) }">
+                      {{data.aquiferId}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="wellTagNumber" header="Well Tag Number">
+                  <template #body="{ data }">
+                    <span :class="{ error: isUnknownWell(data.wellTagNumber) }">
+                      {{data.wellTagNumber}}
+                    </span>
+                  </template>
+                </Column>
+              </DataTable>
+            </div>
+            <div v-else>
+              <Message
+                v-if="hasConflicts"
+                class="my-3"
+                severity="error"
+              >
+                <div>The CSV data conflits with existing vertical aquifer extents in the GWELLS database.</div>
+                <div>You can resolve the conflicts by either:</div>
+                <ol>
+                  <li>Editing the CSV and re-uploading it</li>
+                  <li>Click the well tag numbers below to edit the existing data</li>
+                </ol>
+              </Message>
+
+              <!-- // One table showing no conflicts -->
+              <!-- // Table below this one showing conflicts -->
+              <DataTable
+                v-if="!hasConflicts"
+                id="vertical-aquifer-extents"
+                :value="tableData"
+                stripedRows
+              >
+                <Column field="rowNum" header="Row Number">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.rowNum}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="wellTagNumber" header="Well Tag Number">
+                  <template #body="{ data }">
+                    <router-link :to="{ name: 'well-aquifers', params: {wellTagNumber: data.wellTagNumber} }" target="_blank">
+                      {{data.wellTagNumber}}
+                    </router-link>
+                  </template>
+                </Column>
+                <Column field="aquiferId" header="Aquifer ID">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.aquiferId}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="fromDepth" header="From Depth">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.fromDepth.toFixed(2)}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="toDepth" header="To Depth">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.toDepth === null ? '\u2014' : data.toDepth.toFixed(2)}}
+                    </span>
+                  </template>
+                </Column>
+              </DataTable>
+              <DataTable
+                v-if="hasConflicts"
+                id="vertical-aquifer-extents"
+                :value="tableData"
+                stripedRows
+              >
+                <Column field="rowNum" header="Row Number">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.rowNum}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="wellTagNumber" header="Well Tag Number">
+                  <template #body="{ data }">
+                    <router-link :to="{ name: 'well-aquifers', params: {wellTagNumber: data.wellTagNumber} }" target="_blank">
+                      {{data.wellTagNumber}}
+                    </router-link>
+                  </template>
+                </Column>
+                <Column field="aquiferId" header="Aquifer ID">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.aquiferId}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="fromDepth" header="From Depth">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.fromDepth.toFixed(2)}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="toDepth" header="To Depth">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.toDepth === null ? '\u2014' : data.toDepth.toFixed(2)}}
+                    </span>
+                  </template>
+                </Column>
+                <Column field="conflictMessage" header="Error">
+                  <template #body="{ data }">
+                    <span>
+                      {{data.conflictMessage}}
+                    </span>
+                  </template>
+                </Column>
+              </DataTable>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <Button
+              v-if="showSubmitButton"
+              class="mr-4"
+              :disabled="isSaveButtonDisabled"
+              @click="save">
+              {{submitButtonLabel}}
+            </Button>
+            <Button
+              v-if="showResetButton"
+              severity="secondary"
+              @click="restart">
+              {{showSaveSuccess ? 'Upload another CSV' : 'Reset'}}
+            </Button>
+          </div>
+        </div>
+      </template>
+    </Card>
     <div class="card container" v-else-if="!commonStore.keycloak.authenticated">
       <div class="card-body">
         <p>Please log in to continue.</p>
@@ -471,6 +477,10 @@ export default {
     }
   },
   methods: {
+    onFileSelect (event) {
+      const file = event.files[0]
+      this.file = file
+    },
     floatPrecision (val) {
       if (!isFinite(val)) return 0
       let e = 1
