@@ -167,7 +167,7 @@
                     @select="filesPicked($event.files)"
                     class="mr-4"
                   />
-                  <Checkbox id="private-documents-checkbox" v-model="privateDocument" binary class="mr-3"/>Are these documents private?
+                  <Checkbox id="private-documents-checkbox" v-model="privateDocument" binary class="m-3"/>Are these documents private?
                 </div>
                 <div>
                   <DataTable
@@ -558,7 +558,7 @@ export default {
     reset () {
       this.apiValidationErrors = {}
       this.isSaving = false
-      this.setFiles([])
+      this.commonStore.setFiles([])
       this.aquifersList = [null]
       this.aquiferSearchResults = []
       this.behaviour = null
