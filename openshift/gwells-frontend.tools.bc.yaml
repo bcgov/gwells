@@ -10,7 +10,7 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: "gwells-application:latest"
+      name: "gwells-frontend:latest"
   resources:
     limits:
       cpu: "2"

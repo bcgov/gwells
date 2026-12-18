@@ -28,6 +28,7 @@ The application is being developed as an open source solution.
 1. [License](#license)
 
 ## Using the GWELLS API
+_Unedited from V1 and likely out-of-date._
 
 GWELLS maintains a REST API where public data relating to wells is made available for other applications and services.
 
@@ -53,6 +54,7 @@ curl https://apps.nrs.gov.bc.ca/gwells/api/v1/aquifers
 See the [Swagger documentation](https://apps.nrs.gov.bc.ca/gwells/api/) for more examples.
 
 ## DataBC Export
+_Unedited from V1 but still used, potentially out-of-date._
 
 GWELLS Api is used by DataBC to export model information and provide well information on the DataBC website.
 
@@ -68,6 +70,7 @@ If a new field(s) are needed for export, this export_databc.py has raw sql queri
 
 - Docker Desktop
 - Node
+- Python
 
 **Actions to take**:
 
@@ -100,7 +103,7 @@ Some GWELLS pages (submitting new well reports, adding or editing aquifers, or a
 
 1. Clone the [GWELLS repository](https://help.github.com/en/articles/cloning-a-repository)
 2. In the root folder copy .env.template and create .env with the variables from OpenShift
-3. Then, run the application with Docker `docker-compose up -d`
+3. Run the application with Docker `docker compose up` (for detached mode, add `-d`)
 
 ### Running GWELLS locally with a connection to Staging's Database
 
