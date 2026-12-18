@@ -162,9 +162,9 @@ export const useCommonStore = defineStore('common', {
             .then(() => {
               console.log('successfully added file: ' + objectName)
               if (documentType === 'wells') {
-                const fileNameSplit = objectName.split('_')
+                const fileNameSplit = objectName.replace(/\.[^.]+$/, '').split('_')
                 const fileDocumentType = fileNameSplit.length > 2 ? `${fileNameSplit[0]}_${fileNameSplit[1]}` : fileNameSplit[0]
-                ApiService.incrementFileCount(`wells/${recordId}`, fileDocumentType)
+                return ApiService.incrementFileCount(`wells/${recordId}`, fileDocumentType)
               }
             })
             .catch(error => {
