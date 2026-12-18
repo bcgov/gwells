@@ -257,7 +257,8 @@ export default {
       this.qaqcStore.search()
     },
     changePage (pageState) {
-      const page = pageState.page
+      // pageState.page is 0-indexed
+      const page = pageState.page + 1
       const offset = this.qaqcStore.limit * (page - 1)
 
       this.qaqcStore.setOffset(offset)

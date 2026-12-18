@@ -62,8 +62,8 @@
         @focus="$emit('focus', true)"
         @blur="$emit('blur', true)">
         <div v-for="option in options" :key="option.value" class="flex align-items-center gap-2">
-          <RadioButton :inputId="option.value" :value="option.value"/>
-          <label :for="option.value">{{ option.text }}</label>
+          <RadioButton :inputId="option.text" :value="option.value"/>
+          <label :for="option.text">{{ option.text }}</label>
         </div>
       </RadioButtonGroup>
       <div v-else-if="type === 'range' || type === 'dateRange'" class="grid grid-cols-2 !gap-x-1">
