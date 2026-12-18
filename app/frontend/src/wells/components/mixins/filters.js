@@ -335,8 +335,8 @@ const SEARCH_FIELDS = {
     valueField: 'surface_seal_method_code',
     sortable: true
   },
-  backfillAboveSurfaceSeal: {
-    param: 'backfill_above_surface_seal',
+  backfillType: {
+    param: 'backfill_type',
     label: 'Backfill material above surface seal',
     type: 'text',
     sortable: false

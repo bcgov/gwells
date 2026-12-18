@@ -55,8 +55,8 @@ Licensed under the Apache License, Version 2.0 (the "License");
     <responsive-grid :cols="12" :sm="4" :md="3">
       <form-input
         label="Backfill Material Above Surface Seal"
-        id="backfillAboveSurfaceSeal"
-        v-model="backfillAboveSurfaceSealInput"
+        id="backfillType"
+        v-model="backfillTypeInput"
         :errors="errors['backfill_type']"/>
       <form-input
         label="Backfill Depth (ft)"
@@ -82,7 +82,7 @@ export default {
     surfaceSealDepth: String,
     surfaceSealThickness: String,
     surfaceSealMethod: String,
-    backfillAboveSurfaceSeal: String,
+    backfillType: String,
     backfillDepth: String,
     errors: {
       type: Object,
@@ -110,7 +110,7 @@ export default {
     surfaceSealDepthInput: 'surfaceSealDepth',
     surfaceSealThicknessInput: 'surfaceSealThickness',
     surfaceSealMethodInput: 'surfaceSealMethod',
-    backfillAboveSurfaceSealInput: 'backfillAboveSurfaceSeal',
+    backfillTypeInput: 'backfillType',
     backfillDepthInput: 'backfillDepth'
   },
   data () {

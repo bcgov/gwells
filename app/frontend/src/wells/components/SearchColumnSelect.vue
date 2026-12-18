@@ -104,7 +104,7 @@ const RESULT_COLUMNS = [
   'surfaceSealDepth',
   'surfaceSealThickness',
   'surfaceSealMethod',
-  'backfillAboveSurfaceSeal',
+  'backfillType',
   'backfillDepth',
   'linerMaterial',
   'linerDiameter',
