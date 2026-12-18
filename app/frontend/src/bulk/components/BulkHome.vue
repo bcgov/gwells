@@ -13,7 +13,7 @@
 */
 
 <template>
-  <Card id="bulk-home-screen" class="mx-8">
+  <Card id="bulk-home-screen" class="container p-1">
     <template #content>
       <div v-if="noPerm">
         <Message severity="error">

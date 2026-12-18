@@ -13,7 +13,7 @@
 */
 
 <template>
-  <div id="bulk-aquifer-documents-upload-screen">
+  <div id="bulk-aquifer-documents-upload-screen" class="container p-1">
     <div class="container mb-4 !px-0">
       <Breadcrumb class="p-0" :model="breadcrumbs">
         <template #item="{ item }">
@@ -22,292 +22,295 @@
         </template>
       </Breadcrumb>
     </div>
-    <div class="container p-1" v-if="perms.aquiferDocuments">
-      <api-error v-if="apiError" :error="apiError"/>
+    <Card v-if="perms.aquiferDocuments">
+      <template #content>
+        <api-error v-if="apiError" :error="apiError"/>
 
-      <div>
-        <div class="border-b mb-4 pb-2 pt-2">
-          <h3>Aquifer Documents Bulk Upload</h3>
-        </div>
-        <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
-        <div v-if="showSaveSuccess">
-          <Message
-            class="my-3"
-            severity="success"
-          >
-            <p class="m-0">
-              All documents uploaded for aquifers.
-            </p>
-          </Message>
-          <Button
-            @click="restart">
-            Upload more documents
-          </Button>
-        </div>
-        <div v-else>
-          <div class="flex mb-8">
-            <Card @click="behaviour = 'multi'" :class="[ 'w-1/2', behaviour == 'keyed' ? 'chosen' : '' ]">
-              <template #title>
-                <h3>Multiple documents for multiple aquifers</h3>
-              </template>
-              <template #content>
-                <div>
-                  If you have one or more documents that you want to upload for one or more aquifers.
-                </div>
-              </template>
-              <template #footer>
-                <Button>
-                  Multiple Uploads
-                </Button>
-              </template>
-            </Card>
-            <Card @click="behaviour = 'keyed'" :class="[ 'w-1/2', behaviour == 'multi' ? 'chosen' : '' ]">
-              <template #title>
-                <h3>Documents for specific aquifers</h3>
-              </template>
-              <template #content>
-                <div>
-                  If you have many documents that are each named for their respective aquifers (e.g. factsheet_0001.pdf and factsheet_0002.pdf)
-                </div>
-              </template>
-              <template #footer>
-                <Button>
-                  Aquifer Keyed Files
-                </Button>
-              </template>
-            </Card>
+        <div>
+          <div class="pb-5 pt-2">
+            <h3>Aquifer Documents Bulk Upload</h3>
+          </div>
+          <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
+          <div v-if="showSaveSuccess">
+            <Message
+              class="my-3"
+              severity="success"
+            >
+              <p class="m-0">
+                All documents uploaded for aquifers.
+              </p>
+            </Message>
+            <Button
+              @click="restart">
+              Upload more documents
+            </Button>
           </div>
 
-          <div v-if="behaviourPicked">
-            <Card id="instructions" class="mb-4" title="Instructions">
-              <template #content>
-                <div class="flex p-5">
-                  <div class="w-1/3">
-                    <ol>
-                      <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'one'}">Use the file picker below to choose one or more documents.</li>
-                      <li v-else :class="{active: keyedActiveStep === 'one'}">Use the file picker below to choose one or more documents keyed by aquifer ID (e.g. factsheet_0001.pdf, factsheet_0002.pdf).</li>
-                      <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'two'}">Search for the aquifer in the dropdown list to the right.</li>
-                      <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'three'}">Add more aquifers as needed.</li>
-                      <li :class="{active: multiActiveStep === 'four' || keyedActiveStep === 'two'}">
-                        Click “Submit” to upload the
-                        <plural :count="multiBehaviourPicked ? commonStore.files.length : numAquiferDocuments">
-                          <template #zero>
-                            documents
-                          </template>
-                          <template #singular="{ count }">
-                            {{count}} document
-                          </template>
-                          <template #plural="{ count }">
-                            {{count}} documents
-                          </template>
-                        </plural>
-                        <plural :count="multiBehaviourPicked ? aquiferIds.length : Object.keys(aquiferDocuments).length">
-                          <template #zero>
-                            <!-- needs a zero-width-word-joiner on purpose to force zero case to be empty -->
-                            &#8203;
-                          </template>
-                          <template #singular="{ count }">
-                            for {{count}} aquifer
-                          </template>
-                          <template #plural="{ count }">
-                            for {{count}} aquifers
-                          </template>
-                        </plural>
-                      </li>
-                    </ol>
+          <div v-else>
+            <div class="flex mb-8">
+              <Card @click="behaviour = 'multi'" :class="[ 'w-1/2', behaviour == 'keyed' ? 'chosen' : '' ]">
+                <template #title>
+                  <h3>Multiple documents for multiple aquifers</h3>
+                </template>
+                <template #content>
+                  <div>
+                    If you have one or more documents that you want to upload for one or more aquifers.
                   </div>
-                  <div v-if="multiBehaviourPicked" class="w-2/3">
-                    <div style="color: red;">
-                      <p>
-                        NOTE: When selecting files, ensure name does <u>not</u> include the aquifer number,
-                        as this information is automatically added when uploaded (AQ_XXXXX).
-                      </p>
-                      <p>e.g., File name -> "Factsheet.pdf" and then selecting "Aquifer 123" - will upload as "AQ_00123_Factsheet.pdf"</p>
+                </template>
+                <template #footer>
+                  <Button>
+                    Multiple Uploads
+                  </Button>
+                </template>
+              </Card>
+              <Card @click="behaviour = 'keyed'" :class="[ 'w-1/2', behaviour == 'multi' ? 'chosen' : '' ]">
+                <template #title>
+                  <h3>Documents for specific aquifers</h3>
+                </template>
+                <template #content>
+                  <div>
+                    If you have many documents that are each named for their respective aquifers (e.g. factsheet_0001.pdf and factsheet_0002.pdf)
+                  </div>
+                </template>
+                <template #footer>
+                  <Button>
+                    Aquifer Keyed Files
+                  </Button>
+                </template>
+              </Card>
+            </div>
+
+            <div v-if="behaviourPicked">
+              <Card id="instructions" class="mb-4" title="Instructions">
+                <template #content>
+                  <div class="flex p-5">
+                    <div class="w-1/3">
+                      <ol>
+                        <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'one'}">Use the file picker below to choose one or more documents.</li>
+                        <li v-else :class="{active: keyedActiveStep === 'one'}">Use the file picker below to choose one or more documents keyed by aquifer ID (e.g. factsheet_0001.pdf, factsheet_0002.pdf).</li>
+                        <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'two'}">Search for the aquifer in the dropdown list to the right.</li>
+                        <li v-if="multiBehaviourPicked" :class="{active: multiActiveStep === 'three'}">Add more aquifers as needed.</li>
+                        <li :class="{active: multiActiveStep === 'four' || keyedActiveStep === 'two'}">
+                          Click “Submit” to upload the
+                          <plural :count="multiBehaviourPicked ? commonStore.files.length : numAquiferDocuments">
+                            <template #zero>
+                              documents
+                            </template>
+                            <template #singular="{ count }">
+                              {{count}} document
+                            </template>
+                            <template #plural="{ count }">
+                              {{count}} documents
+                            </template>
+                          </plural>
+                          <plural :count="multiBehaviourPicked ? aquiferIds.length : Object.keys(aquiferDocuments).length">
+                            <template #zero>
+                              <!-- needs a zero-width-word-joiner on purpose to force zero case to be empty -->
+                              &#8203;
+                            </template>
+                            <template #singular="{ count }">
+                              for {{count}} aquifer
+                            </template>
+                            <template #plural="{ count }">
+                              for {{count}} aquifers
+                            </template>
+                          </plural>
+                        </li>
+                      </ol>
                     </div>
-                    <br>
-                    <div>Aquifer attachment naming conventions guidance:</div>
-                    <div class="ml-4">
-                      <div>
-                        Standard file names (before upload to GWELLS) include:
-                        <div class="ml-4 mb-4">
-                          <div>Aquifer_Factsheet.pdf</div>
-                          <div>Aquifer_Mapping_Report.pdf</div>
-                          <div>Hydrogeologic_Map_1.jpg (if more than one continue numbering)</div>
-                          <div>CrossSection_YY_XofX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
-                            <div class="ml-4">E.g., “CrossSection_2L2L’_1of2”, “CrossSection_AA’_1of1”</div>
+                    <div v-if="multiBehaviourPicked" class="w-2/3">
+                      <div style="color: red;">
+                        <p>
+                          NOTE: When selecting files, ensure name does <u>not</u> include the aquifer number,
+                          as this information is automatically added when uploaded (AQ_XXXXX).
+                        </p>
+                        <p>e.g., File name -> "Factsheet.pdf" and then selecting "Aquifer 123" - will upload as "AQ_00123_Factsheet.pdf"</p>
+                      </div>
+                      <br>
+                      <div>Aquifer attachment naming conventions guidance:</div>
+                      <div class="ml-4">
+                        <div>
+                          Standard file names (before upload to GWELLS) include:
+                          <div class="ml-4 mb-4">
+                            <div>Aquifer_Factsheet.pdf</div>
+                            <div>Aquifer_Mapping_Report.pdf</div>
+                            <div>Hydrogeologic_Map_1.jpg (if more than one continue numbering)</div>
+                            <div>CrossSection_YY_XofX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
+                              <div class="ml-4">E.g., “CrossSection_2L2L’_1of2”, “CrossSection_AA’_1of1”</div>
+                            </div>
+                            <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
+                              <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS”</div>
+                            </div>
                           </div>
-                          <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
-                            <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS”</div>
+                        </div>
+                        <div>
+                          If file name does not fit one of the standards above, consider the following when creating a file name:
+                          <div class="ml-4">
+                            <div>Do not include aquifer number in file name, it is added to the file name automatically when the aquifer number is selected from the search bar.</div>
+                            <div>No spaces in the name – use underscores.</div>
+                            <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
+                            <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
                           </div>
                         </div>
                       </div>
-                      <div>
-                        If file name does not fit one of the standards above, consider the following when creating a file name:
-                        <div class="ml-4">
-                          <div>Do not include aquifer number in file name, it is added to the file name automatically when the aquifer number is selected from the search bar.</div>
-                          <div>No spaces in the name – use underscores.</div>
-                          <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
-                          <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
-                        </div>
-                      </div>
                     </div>
                   </div>
+                </template>
+              </Card>
+              <div class="flex">
+                <div class="w-1/2 p-2">
+                  <h5>Documents</h5>
+                  <div class="mb-3 flex items-center">
+                    <FileUpload
+                      name="files"
+                      mode="basic"
+                      :disabled="isSaving"
+                      :auto="false"
+                      @select="filesPicked($event.files)"
+                      class="mr-4"
+                    />
+                    <Checkbox id="private-documents-checkbox" v-model="privateDocument" binary class="m-3"/>Are these documents private?
+                  </div>
+                  <div>
+                    <DataTable
+                      v-if="commonStore.files.length > 0"
+                      :value="commonStore.files"
+                      stripedRows
+                      class="mb-4"
+                    >
+                      <Column header="" class="max-w-22">
+                        <template #body="{ data }">
+                          <Button
+                            size="small"
+                            severity="danger"
+                            @click="commonStore.removeFile(data)"
+                            :disabled="isSaving">
+                            Remove
+                          </Button>
+                        </template>
+                      </Column>
+                      <Column field="name" header="File name"></Column>
+                      <Column field="size" header="Size">
+                        <template #body="{ data }">
+                          {{ formatFileSize(data.size) }}
+                        </template>
+                      </Column>
+                    </DataTable>
+                    <div class="mt-4">
+                      <Button
+                        class="mr-4"
+                        v-if="showSubmitButton"
+                        :disabled="submitButtonIsDisabled"
+                        @click="save">
+                        Submit
+                      </Button>
+                      <Button
+                        v-if="showResetButton"
+                        severity="secondary"
+                        @click="reset">
+                        Reset
+                      </Button>
+                    </div>
+                  </div>
+
                 </div>
-              </template>
-            </Card>
-            <div class="flex">
-              <div class="w-1/2 p-2">
-                <h5>Documents</h5>
-                <div class="mb-3 flex items-center">
-                  <FileUpload
-                    name="files"
-                    mode="basic"
-                    :disabled="isSaving"
-                    :auto="false"
-                    @select="filesPicked($event.files)"
-                    class="mr-4"
-                  />
-                  <Checkbox id="private-documents-checkbox" v-model="privateDocument" binary class="m-3"/>Are these documents private?
+                <div class="w-1/2" v-if="multiBehaviourPicked">
+                  <h5>Aquifers</h5>
+                  <ul>
+                    <li v-for="(aquiferId, index) in aquifersList" :key="index">
+                      <v-select
+                        :id="`aquifer_${index}`"
+                        v-model="aquifersList[index]"
+                        :filterable="false"
+                        :options="aquiferSearchResults"
+                        :reduce="aquifer => aquifer.aquifer_id"
+                        label="description"
+                        index="aquifer_id"
+                        :key="aquiferId"
+                        @search="onAquiferSearch"
+                        @input="onAquiferSelected(index)">
+                        <template v-slot:no-options>
+                          Search for an aquifer by name or id number
+                        </template>
+                        <template v-slot:cell(option)="option">
+                          <div>{{ option.description }}</div>
+                        </template>
+                        <template v-slot:cell(selected-option)="option">
+                          <div>{{ option.description }}</div>
+                        </template>
+                      </v-select>
+                    </li>
+                  </ul>
                 </div>
-                <div>
-                  <DataTable
-                    v-if="commonStore.files.length > 0"
-                    :value="commonStore.files"
-                    stripedRows
-                    class="mb-4"
+                <div v-else>
+                  <Message
+                    v-if="unknonwnAquiferIdsExist"
+                    class="my-3"
+                    severity="error"
                   >
-                    <Column header="" class="max-w-22">
+                    <p class="m-0">
+                      Aquifers in <span style="color:red">red</span> do not exist
+                    </p>
+                  </Message>
+                  <DataTable
+                    :value="aquiferTableData"
+                    stripedRows
+                    class="mb-12"
+                  >
+                    <template #empty>No documents with keyed aquifer IDs</template>
+                    <Column field="aquiferId" header="Aquifer" sortable>
                       <template #body="{ data }">
-                        <Button
-                          size="small"
-                          severity="danger"
-                          @click="commonStore.removeFile(data)"
-                          :disabled="isSaving">
-                          Remove
-                        </Button>
+                        <span :class="{ unknown: checkAquiferIsUnknown(data.aquiferId) }">
+                          {{data.aquiferId}}
+                        </span>
                       </template>
                     </Column>
-                    <Column field="name" header="File name"></Column>
-                    <Column field="size" header="Size">
+                    <Column field="documents" header="Documents">
                       <template #body="{ data }">
-                        {{ formatFileSize(data.size) }}
+                        <ul class="list-disc m-4">
+                          <li v-for="(doc, index) in data.documents" :key="index" :class="{overwrite: doc.exists}">
+                            {{ doc.name }}
+                          </li>
+                        </ul>
                       </template>
                     </Column>
                   </DataTable>
-                  <div class="mt-4">
-                    <Button
-                      class="mr-4"
-                      v-if="showSubmitButton"
-                      :disabled="submitButtonIsDisabled"
-                      @click="save">
-                      Submit
-                    </Button>
-                    <Button
-                      v-if="showResetButton"
-                      severity="secondary"
-                      @click="reset">
-                      Reset
-                    </Button>
-                  </div>
-                </div>
-
-              </div>
-              <div class="w-1/2" v-if="multiBehaviourPicked">
-                <h5>Aquifers</h5>
-                <ul>
-                  <li v-for="(aquiferId, index) in aquifersList" :key="index">
-                    <v-select
-                      :id="`aquifer_${index}`"
-                      v-model="aquifersList[index]"
-                      :filterable="false"
-                      :options="aquiferSearchResults"
-                      :reduce="aquifer => aquifer.aquifer_id"
-                      label="description"
-                      index="aquifer_id"
-                      :key="aquiferId"
-                      @search="onAquiferSearch"
-                      @input="onAquiferSelected(index)">
-                      <template v-slot:no-options>
-                        Search for an aquifer by name or id number
-                      </template>
-                      <template v-slot:cell(option)="option">
-                        <div>{{ option.description }}</div>
-                      </template>
-                      <template v-slot:cell(selected-option)="option">
-                        <div>{{ option.description }}</div>
-                      </template>
-                    </v-select>
-                  </li>
-                </ul>
-              </div>
-              <div v-else>
-                <Message
-                  v-if="unknonwnAquiferIdsExist"
-                  class="my-3"
-                  severity="error"
-                >
-                  <p class="m-0">
-                    Aquifers in <span style="color:red">red</span> do not exist
-                  </p>
-                </Message>
-                <DataTable
-                  :value="aquiferTableData"
-                  stripedRows
-                  class="mb-12"
-                >
-                  <template #empty>No documents with keyed aquifer IDs</template>
-                  <Column field="aquiferId" header="Aquifer" sortable>
-                    <template #body="{ data }">
-                      <span :class="{ unknown: checkAquiferIsUnknown(data.aquiferId) }">
-                        {{data.aquiferId}}
-                      </span>
-                    </template>
-                  </Column>
-                  <Column field="documents" header="Documents">
-                    <template #body="{ data }">
-                      <ul class="list-disc m-4">
-                        <li v-for="(doc, index) in data.documents" :key="index" :class="{overwrite: doc.exists}">
-                          {{ doc.name }}
-                        </li>
-                      </ul>
-                    </template>
-                  </Column>
-                </DataTable>
-                <div v-if="!multiBehaviourPicked">
-                  <div>
-                    <div style="color: red;">
-                      <p>
-                        NOTE: When selecting files, ensure the file name includes aquifer number as "_XXXX", as the upload process
-                        looks for this number to assign the file to the correct aquifer page (AQ_XXXXX)
-                      </p>
-                      <p>e.g., File name -> "Factsheet_0123.pdf" will upload as "AQ_00123_Factsheet.pdf" on the Aquifer 123 page.</p>
-                    </div>
-                    <br>
-                    <div>Aquifer attachment naming conventions guidance:</div>
-                    <div class="ml-4 mb-4">
-                      <div>
-                        Standard file names (before upload to GWELLS) include:
-                        <div class="ml-4 mb-4">
-                          <div>Aquifer_Factsheet_XXXX.pdf</div>
-                          <div>Aquifer_Mapping_Report_XXXX.pdf</div>
-                          <div>Hydrogeologic_Map_1_XXXX.jpg (if more than one, continue numbering)</div>
-                          <div>CrossSection_YY_XofX_XXXX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
-                            <div class="ml-4">E.g., “CrossSection_2L2L’_1of2_XXXX”, “CrossSection_AA’_1of1_XXXX”</div>
-                          </div>
-                          <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
-                            <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS_XXXX”</div>
+                  <div v-if="!multiBehaviourPicked">
+                    <div>
+                      <div style="color: red;">
+                        <p>
+                          NOTE: When selecting files, ensure the file name includes aquifer number as "_XXXX", as the upload process
+                          looks for this number to assign the file to the correct aquifer page (AQ_XXXXX)
+                        </p>
+                        <p>e.g., File name -> "Factsheet_0123.pdf" will upload as "AQ_00123_Factsheet.pdf" on the Aquifer 123 page.</p>
+                      </div>
+                      <br>
+                      <div>Aquifer attachment naming conventions guidance:</div>
+                      <div class="ml-4 mb-4">
+                        <div>
+                          Standard file names (before upload to GWELLS) include:
+                          <div class="ml-4 mb-4">
+                            <div>Aquifer_Factsheet_XXXX.pdf</div>
+                            <div>Aquifer_Mapping_Report_XXXX.pdf</div>
+                            <div>Hydrogeologic_Map_1_XXXX.jpg (if more than one, continue numbering)</div>
+                            <div>CrossSection_YY_XofX_XXXX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
+                              <div class="ml-4">E.g., “CrossSection_2L2L’_1of2_XXXX”, “CrossSection_AA’_1of1_XXXX”</div>
+                            </div>
+                            <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
+                              <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS_XXXX”</div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div>
-                        If file name does not fit one of the standards above, consider the following when creating a file name:
-                        <div class="ml-4 mb-4">
-                          <div>No spaces in the name – use underscores.</div>
-                          <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
-                          <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
-                          <div>Add aquifer number as 4 digits in front of the file type to let application know what aquifer to assign the attachment,<br/>
-                            E.g., Aquifer_Factsheet_0001.pdf or Aquifer_Mapping_Report_0456.pdf
-                            <div class="ml-4">It will automatically be renamed. E.g., “AQ_0001_Aquifer_Factsheet.pdf” or “AQ_0456_ Aquifer_Mapping_Report.pdf”</div>
+                        <div>
+                          If file name does not fit one of the standards above, consider the following when creating a file name:
+                          <div class="ml-4 mb-4">
+                            <div>No spaces in the name – use underscores.</div>
+                            <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
+                            <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
+                            <div>Add aquifer number as 4 digits in front of the file type to let application know what aquifer to assign the attachment,<br/>
+                              E.g., Aquifer_Factsheet_0001.pdf or Aquifer_Mapping_Report_0456.pdf
+                              <div class="ml-4">It will automatically be renamed. E.g., “AQ_0001_Aquifer_Factsheet.pdf” or “AQ_0456_ Aquifer_Mapping_Report.pdf”</div>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -318,8 +321,8 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </Card>
     <div class="card container" v-else-if="!commonStore.keycloak.authenticated">
       <div class="card-body">
         <p>Please log in to continue.</p>

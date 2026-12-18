@@ -13,7 +13,7 @@
 */
 
 <template>
-  <div id="bulk-well-documents-upload-screen">
+  <div id="bulk-well-documents-upload-screen" class="container p-1">
     <div class="container mb-4 !px-0">
       <Breadcrumb class="p-0" :model="breadcrumbs">
         <template #item="{ item }">
@@ -22,168 +22,171 @@
         </template>
       </Breadcrumb>
     </div>
-    <div class="container p-1" v-if="perms.wellDocuments">
-      <api-error v-if="apiError" :error="apiError"/>
+    <Card v-if="perms.wellDocuments">
+      <template #content>
+        <api-error v-if="apiError" :error="apiError"/>
 
-      <div>
-        <div class="pb-5 pt-2">
-          <h3>Well Documents Bulk Upload</h3>
-        </div>
-        <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
-        <div v-if="showSaveSuccess">
-          <Message
-            class="my-3"
-            severity="success"
-          >
-            <p class="m-0">
-              All documents uploaded for wells.
-            </p>
-          </Message>
-
-          <Button
-            @click="restart">
-            Upload more documents
-          </Button>
-        </div>
-        <div v-else>
-          <div id="instructions" class="mb-4" title="Instructions">
-            <ol>
-              <li :class="{active: keyedActiveStep === 'one'}">
-                Use the file picker below to choose one or more documents keyed by well tag number
-                (e.g. well_construction_0001.pdf, well_construction_0002.pdf).
-              </li>
-              <li :class="{active: keyedActiveStep === 'two'}">
-                Click “Submit” to upload the
-                <plural :count="commonStore.files.length">
-                  <template #zero>
-                    documents
-                  </template>
-                  <template #singular="{ count }">
-                    {{count}} document
-                  </template>
-                  <template #plural="{ count }">
-                    {{count}} documents
-                  </template>
-                </plural>
-                <plural :count="numWellDocuments">
-                  <template #zero>
-                    <!-- needs a zero-width-word-joiner on purpose to force zero case to be empty -->
-                    &#8203;
-                  </template>
-                  <template #singular="{ count }">
-                    for {{count}} well
-                  </template>
-                  <template #plural="{ count }">
-                    for {{count}} wells
-                  </template>
-                </plural>
-              </li>
-            </ol>
+        <div>
+          <div class="pb-5 pt-2">
+            <h3>Well Documents Bulk Upload</h3>
           </div>
-          <div class="flex">
-            <div class="w-1/2 p-2">
-              <h4>Documents</h4>
-              <div class="mb-3 flex items-center">
-                <FileUpload
-                  name="files"
-                  mode="basic"
-                  :disabled="isSaving"
-                  :auto="false"
-                  @select="filesPicked($event.files)"
-                  class="mr-4"
-                />
-                <Checkbox v-model="privateDocument" :disabled="isSaving" binary class="mr-3"/>Are these documents private?
-              </div>
-              <DataTable
-                v-if="commonStore.files.length > 0"
-                :value="commonStore.files"
-                stripedRows
-              >
-                <Column header="" class="max-w-16">
-                  <template #body="{ data }">
-                    <Button
-                      size="small"
-                      severity="danger"
-                      @click="commonStore.removeFile(data)"
-                      :disabled="isSaving">
-                      Remove
-                    </Button>
-                  </template>
-                </Column>
-                <Column field="name" header="File name"></Column>
-                <Column field="size" header="Size">
-                  <template #body="{ data }">
-                    {{ formatFileSize(data.size) }}
-                  </template>
-                </Column>
-              </DataTable>
-            </div>
-            <div class="w-1/2 p-2">
-              <h4>Wells</h4>
-              <Message
-                class="my-3"
-                severity="error"
-                v-if="unknownWellIdsExist"
-              >
-                <p class="m-0">
-                  Wells in <span style="color:red">red</span> do not exist
-                </p>
-              </Message>
-              <Message
-                class="my-3"
-                severity="error"
-                v-if="showOverwriteWarningMessage"
-              >
-                <p class="m-0">
-                  Wells in <span style="color:orange">orange</span> will be overwritten
-                </p>
-              </Message>
-              <DataTable
-                v-if="commonStore.files.length > 0"
-                :value="wellTableData"
-                stripedRows
-              >
-                <template #empty>No documents with well tag numbers</template>
-                <Column field="wellTagNumber" header="Well">
-                  <template #body="{ data }">
-                    <span :class="{ unknown: checkWellIsUnknown(data.wellTagNumber) }">
-                      {{data.wellTagNumber}}
-                    </span>
-                  </template>
-                </Column>
-                <Column field="documents" header="Documents">
-                  <template #body="{ data }">
-                    <ul class="list-disc m-4">
-                      <li v-for="(doc, index) in data.documents" :key="index" :class="{overwrite: doc.exists}">
-                        {{ doc.name }}
-                      </li>
-                    </ul>
-                  </template>
-                </Column>
-              </DataTable>
-            </div>
-          </div>
-          <div class="mt-4">
-            <Button
-              v-if="showSubmitButton"
-              :disabled="submitButtonIsDisabled"
-              @click="save"
-              class="mr-4"
+          <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
+          <div v-if="showSaveSuccess">
+            <Message
+              class="my-3"
+              severity="success"
             >
-              <ProgressSpinner v-if="isSaving"/>
-              Submit
-            </Button>
+              <p class="m-0">
+                All documents uploaded for wells.
+              </p>
+            </Message>
+
             <Button
-              v-if="showResetButton"
-              severity="secondary"
-              :disabled="isSaving"
-              @click="reset">
-              Reset
+              @click="restart">
+              Upload more documents
             </Button>
           </div>
+
+          <div v-else>
+            <div id="instructions" class="mb-4" title="Instructions">
+              <ol>
+                <li :class="{active: keyedActiveStep === 'one'}">
+                  Use the file picker below to choose one or more documents keyed by well tag number
+                  (e.g. well_construction_0001.pdf, well_construction_0002.pdf).
+                </li>
+                <li :class="{active: keyedActiveStep === 'two'}">
+                  Click “Submit” to upload the
+                  <plural :count="commonStore.files.length">
+                    <template #zero>
+                      documents
+                    </template>
+                    <template #singular="{ count }">
+                      {{count}} document
+                    </template>
+                    <template #plural="{ count }">
+                      {{count}} documents
+                    </template>
+                  </plural>
+                  <plural :count="numWellDocuments">
+                    <template #zero>
+                      <!-- needs a zero-width-word-joiner on purpose to force zero case to be empty -->
+                      &#8203;
+                    </template>
+                    <template #singular="{ count }">
+                      for {{count}} well
+                    </template>
+                    <template #plural="{ count }">
+                      for {{count}} wells
+                    </template>
+                  </plural>
+                </li>
+              </ol>
+            </div>
+            <div class="flex">
+              <div class="w-1/2 p-2">
+                <h4>Documents</h4>
+                <div class="mb-3 flex items-center">
+                  <FileUpload
+                    name="files"
+                    mode="basic"
+                    :disabled="isSaving"
+                    :auto="false"
+                    @select="filesPicked($event.files)"
+                    class="mr-4"
+                  />
+                  <Checkbox v-model="privateDocument" :disabled="isSaving" binary class="mr-3"/>Are these documents private?
+                </div>
+                <DataTable
+                  v-if="commonStore.files.length > 0"
+                  :value="commonStore.files"
+                  stripedRows
+                >
+                  <Column header="" class="max-w-16">
+                    <template #body="{ data }">
+                      <Button
+                        size="small"
+                        severity="danger"
+                        @click="commonStore.removeFile(data)"
+                        :disabled="isSaving">
+                        Remove
+                      </Button>
+                    </template>
+                  </Column>
+                  <Column field="name" header="File name"></Column>
+                  <Column field="size" header="Size">
+                    <template #body="{ data }">
+                      {{ formatFileSize(data.size) }}
+                    </template>
+                  </Column>
+                </DataTable>
+              </div>
+              <div class="w-1/2 p-2">
+                <h4>Wells</h4>
+                <Message
+                  class="my-3"
+                  severity="error"
+                  v-if="unknownWellIdsExist"
+                >
+                  <p class="m-0">
+                    Wells in <span style="color:red">red</span> do not exist
+                  </p>
+                </Message>
+                <Message
+                  class="my-3"
+                  severity="error"
+                  v-if="showOverwriteWarningMessage"
+                >
+                  <p class="m-0">
+                    Wells in <span style="color:orange">orange</span> will be overwritten
+                  </p>
+                </Message>
+                <DataTable
+                  v-if="commonStore.files.length > 0"
+                  :value="wellTableData"
+                  stripedRows
+                >
+                  <template #empty>No documents with well tag numbers</template>
+                  <Column field="wellTagNumber" header="Well">
+                    <template #body="{ data }">
+                      <span :class="{ unknown: checkWellIsUnknown(data.wellTagNumber) }">
+                        {{data.wellTagNumber}}
+                      </span>
+                    </template>
+                  </Column>
+                  <Column field="documents" header="Documents">
+                    <template #body="{ data }">
+                      <ul class="list-disc m-4">
+                        <li v-for="(doc, index) in data.documents" :key="index" :class="{overwrite: doc.exists}">
+                          {{ doc.name }}
+                        </li>
+                      </ul>
+                    </template>
+                  </Column>
+                </DataTable>
+              </div>
+            </div>
+            <div class="mt-4">
+              <Button
+                v-if="showSubmitButton"
+                :disabled="submitButtonIsDisabled"
+                @click="save"
+                class="mr-4"
+              >
+                <ProgressSpinner v-if="isSaving"/>
+                Submit
+              </Button>
+              <Button
+                v-if="showResetButton"
+                severity="secondary"
+                :disabled="isSaving"
+                @click="reset">
+                Reset
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </Card>
     <div class="card container" v-else-if="!commonStore.keycloak.authenticated">
       <div class="card-body">
         <p>Please log in to continue.</p>
