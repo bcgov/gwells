@@ -128,31 +128,31 @@
                       </div>
                       <br>
                       <div>Aquifer attachment naming conventions guidance:</div>
-                      <div class="ml-4">
-                        <div>
+                      <ul class="list-disc">
+                        <li>
                           Standard file names (before upload to GWELLS) include:
-                          <div class="ml-4 mb-4">
-                            <div>Aquifer_Factsheet.pdf</div>
-                            <div>Aquifer_Mapping_Report.pdf</div>
-                            <div>Hydrogeologic_Map_1.jpg (if more than one continue numbering)</div>
-                            <div>CrossSection_YY_XofX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
-                              <div class="ml-4">E.g., “CrossSection_2L2L’_1of2”, “CrossSection_AA’_1of1”</div>
-                            </div>
-                            <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
-                              <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS”</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
+                          <ul>
+                            <li class="list-[circle]">Aquifer_Factsheet.pdf</li>
+                            <li class="list-[circle]">Aquifer_Mapping_Report.pdf</li>
+                            <li class="list-[circle]">Hydrogeologic_Map_1.jpg (if more than one continue numbering)</li>
+                            <li class="list-[circle]">CrossSection_YY_XofX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
+                              <ul><li>E.g., “CrossSection_2L2L’_1of2”, “CrossSection_AA’_1of1”</li></ul>
+                            </li>
+                            <li class="list-[circle]">Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
+                              <ul><li>E.g., “Hydrogeologic_Schematic_NS”</li></ul>
+                            </li>
+                          </ul>
+                        </li>
+                        <li>
                           If file name does not fit one of the standards above, consider the following when creating a file name:
-                          <div class="ml-4">
-                            <div>Do not include aquifer number in file name, it is added to the file name automatically when the aquifer number is selected from the search bar.</div>
-                            <div>No spaces in the name – use underscores.</div>
-                            <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
-                            <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
-                          </div>
-                        </div>
-                      </div>
+                          <ul>
+                            <li class="list-[circle]">Do not include aquifer number in file name, it is added to the file name automatically when the aquifer number is selected from the search bar.</li>
+                            <li class="list-[circle]">No spaces in the name – use underscores.</li>
+                            <li class="list-[circle]">If name is identical to older version, older version will be overwritten (please check spelling).</li>
+                            <li class="list-[circle]">Name must be as succinct but as clear as possible as to what the attachment includes.</li>
+                          </ul>
+                        </li>
+                      </ul>
                     </div>
                   </div>
                 </template>
@@ -286,34 +286,36 @@
                       </div>
                       <br>
                       <div>Aquifer attachment naming conventions guidance:</div>
-                      <div class="ml-4 mb-4">
-                        <div>
+                      <ul class="list-disc">
+                        <li>
                           Standard file names (before upload to GWELLS) include:
-                          <div class="ml-4 mb-4">
-                            <div>Aquifer_Factsheet_XXXX.pdf</div>
-                            <div>Aquifer_Mapping_Report_XXXX.pdf</div>
-                            <div>Hydrogeologic_Map_1_XXXX.jpg (if more than one, continue numbering)</div>
-                            <div>CrossSection_YY_XofX_XXXX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
-                              <div class="ml-4">E.g., “CrossSection_2L2L’_1of2_XXXX”, “CrossSection_AA’_1of1_XXXX”</div>
-                            </div>
-                            <div>Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
-                              <div class="ml-4">E.g., “Hydrogeologic_Schematic_NS_XXXX”</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
+                          <ul>
+                            <li class="list-[circle]">Aquifer_Factsheet_XXXX.pdf</li>
+                            <li class="list-[circle]">Aquifer_Mapping_Report_XXXX.pdf</li>
+                            <li class="list-[circle]">Hydrogeologic_Map_1_XXXX.jpg (if more than one, continue numbering)</li>
+                            <li class="list-[circle]">CrossSection_YY_XofX_XXXX.jpg (where YY is the cross-section line, and x is number of parts of the cross-section)
+                              <ul><li>E.g., “CrossSection_2L2L’_1of2_XXXX”, “CrossSection_AA’_1of1_XXXX”</li></ul>
+                            </li>
+                            <li class="list-[circle]">Hydrogeologic_Schematic_XX (where XX is direction, e.g., EW or NS)
+                              <ul><li>E.g., “Hydrogeologic_Schematic_NS_XXXX”</li></ul>
+                            </li>
+                          </ul>
+                        </li>
+                        <li>
                           If file name does not fit one of the standards above, consider the following when creating a file name:
-                          <div class="ml-4 mb-4">
-                            <div>No spaces in the name – use underscores.</div>
-                            <div>If name is identical to older version, older version will be overwritten (please check spelling).</div>
-                            <div>Name must be as succinct but as clear as possible as to what the attachment includes.</div>
-                            <div>Add aquifer number as 4 digits in front of the file type to let application know what aquifer to assign the attachment,<br/>
-                              E.g., Aquifer_Factsheet_0001.pdf or Aquifer_Mapping_Report_0456.pdf
-                              <div class="ml-4">It will automatically be renamed. E.g., “AQ_0001_Aquifer_Factsheet.pdf” or “AQ_0456_ Aquifer_Mapping_Report.pdf”</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                          <ul>
+                            <li class="list-[circle]">No spaces in the name – use underscores.</li>
+                            <li class="list-[circle]">If name is identical to older version, older version will be overwritten (please check spelling).</li>
+                            <li class="list-[circle]">Name must be as succinct but as clear as possible as to what the attachment includes.</li>
+                            <li class="list-[circle]">Add aquifer number as 4 digits in front of the file type to let application know what aquifer to assign the attachment,<br/>
+                              <ul>
+                                <li>E.g., Aquifer_Factsheet_0001.pdf or Aquifer_Mapping_Report_0456.pdf</li>
+                                <li class="list-[circle] list-inside">It will automatically be renamed. E.g., “AQ_0001_Aquifer_Factsheet.pdf” or “AQ_0456_ Aquifer_Mapping_Report.pdf”</li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
                     </div>
                   </div>
                 </div>

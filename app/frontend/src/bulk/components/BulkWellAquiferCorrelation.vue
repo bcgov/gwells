@@ -46,7 +46,7 @@
             <div v-if="!file" id="instructions" class="mb-4" title="Instructions">
               <div class="p-0 mb-4">
                 <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
-                <ul class="list-disc my-4 ml-8">
+                <ul class="!list-decimal list-inside my-4 ml-8">
                   <li>Only two columns</li>
                   <li>The first column “A” must be only numeric well tag numbers</li>
                   <li>The second column “B” must be only numeric aquifer ids</li>

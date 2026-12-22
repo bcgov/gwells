@@ -56,32 +56,32 @@
                   you can alter the information.
                 </p>
                 <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
-                <ol class="list-disc my-4 ml-8">
+                <ol class="list-decimal list-inside my-4 ml-8">
                   <li>Only four columns</li>
                   <li>
                     The first column “A”
-                    <ul type="a">
+                    <ul class="!list-[lower-alpha] list-inside">
                       <li>have “well_tag_number” in row one</li>
                       <li>only contain numeric well tag numbers</li>
                     </ul>
                   </li>
                   <li>
                     The second column “B”
-                    <ul type="a">
+                    <ul class="!list-[lower-alpha] list-inside">
                       <li>have “aquifer_id” in row one</li>
                       <li>only contain numeric aquifer IDs</li>
                     </ul>
                   </li>
                   <li>
                     The third column “C”
-                    <ul type="a">
+                    <ul class="!list-[lower-alpha] list-inside">
                       <li>have “from_depth” in row one</li>
                       <li>only contain numeric values in metres</li>
                     </ul>
                   </li>
                   <li>
                     The fourth column “D”
-                    <ul type="a">
+                    <ul class="!list-[lower-alpha] list-inside">
                       <li>have “to_depth” in row one</li>
                       <li>only contain numeric values in metres</li>
                     </ul>
@@ -522,9 +522,6 @@ export default {
         header: true,
         complete: (results) => {
           const { error, data, meta } = results
-          console.log('error', error)
-          console.log('data', data)
-          console.log('meta', meta)
 
           if (error) {
             this.logCSVError(null, error.message)

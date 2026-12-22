@@ -187,7 +187,6 @@
           :disabled="fieldDisabled"
           :auto="false"
           @select="addShapefile"
-          @remove="removeShapefile"
           class="w-full"/>
         <small>
           Please upload a shapefile containing only this aquifer in ZIP format.
@@ -219,7 +218,6 @@
           multiple
           :auto="false"
           @select="addFiles"
-          @remove="removeFile"
           class="w-full"/>
         <Checkbox
           v-model="privateDocument"
@@ -463,14 +461,8 @@ export default {
       this.commonStore.resetUploadFiles()
       this.commonStore.addFiles(event.files)
     },
-    removeFile (event) {
-      debugger
-    },
     addShapefile (event) {
       this.commonStore.setShapefile(event.files[0])
-    },
-    removeShapefile () {
-      this.commonStore.setShapefile(null)
     },
     addCodes (payload) { this.aquiferStore.addCodes(payload) },
     handleAddResource () {
