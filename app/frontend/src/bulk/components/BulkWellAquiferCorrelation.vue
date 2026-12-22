@@ -13,7 +13,7 @@
 */
 
 <template>
-  <div id="bulk-well-aquifer-correlation-screen">
+  <div id="bulk-well-aquifer-correlation-screen" class="container p-1">
     <div class="container mb-4 !px-0">
       <Breadcrumb class="p-0" :model="breadcrumbs">
         <template #item="{ item }">
@@ -22,53 +22,56 @@
         </template>
       </Breadcrumb>
     </div>
-    <Card class="mx-8" v-if="perms.wellAquiferCorrelation">
+    <Card v-if="perms.wellAquiferCorrelation">
       <template #content>
         <api-error v-if="apiError" :error="apiError"/>
 
         <div>
-          <h4>Well Aquifer Correlation Bulk Upload</h4>
+          <div class="pb-5 pt-2">
+            <h3>Well Aquifer Correlation Bulk Upload</h3>
+          </div>
+          <div class="w-full border-gray-300 border-1 border-solid h-0 mb-5" >&nbsp;</div>
+          <div v-if="showSaveSuccess">
+            <Message
+              class="my-3"
+              severity="success"
+            >
+              <p class="m-0">
+                All wells updated with aquifer correlation.
+              </p>
+            </Message>
+          </div>
 
-          <Message
-            class="my-3"
-            severity="info"
-            v-if="showSaveSuccess"
-            :key="`survey ${index}`">
-            <p class="m-0">
-              All wells updated with aquifer correlation
-            </p>
-          </Message>
+          <div v-else>
+            <div v-if="!file" id="instructions" class="mb-4" title="Instructions">
+              <div class="p-0 mb-4">
+                <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
+                <ul class="!list-decimal list-inside my-4 ml-8">
+                  <li>Only two columns</li>
+                  <li>The first column “A” must be only numeric well tag numbers</li>
+                  <li>The second column “B” must be only numeric aquifer ids</li>
+                  <li>The first row must contain “well_tag_number” in column “A”</li>
+                  <li>The first row must contain “aquifer_id” in column “B”</li>
+                </ul>
+              </div>
 
-          <div v-if="!file" title="Instructions">
-
-            <div>
-              <p>Choose a CSV file below that is the following <strong>exact</strong> format:</p>
-              <ul class="list-disc my-4 ml-8">
-                <li>Only two columns</li>
-                <li>The first column “A” must be only numeric well tag numbers</li>
-                <li>The second column “B” must be only numeric aquifer ids</li>
-                <li>The first row must contain “well_tag_number” in column “A”</li>
-                <li>The first row must contain “aquifer_id” in column “B”</li>
-              </ul>
-            </div>
-
-            <div class="card flex flex-wrap gap-6 items-center justify-between">
-              <FileUpload
-                accept="text/csv"
-                :disabled="isSaving"
-                :auto="false"
-                ref="file"
-                mode="basic"
-                name="fileUpload"
-                @select="onFileSelect"/>
+              <div class="card flex flex-wrap gap-6 items-center justify-between">
+                <FileUpload
+                  accept="text/csv"
+                  :disabled="isSaving"
+                  :auto="false"
+                  ref="file"
+                  mode="basic"
+                  name="fileUpload"
+                  @select="onFileSelect"/>
+              </div>
             </div>
           </div>
 
           <Message
             class="my-3"
             severity="error"
-            v-if="tooManyCSVRows"
-            :key="`survey ${index}`">
+            v-if="tooManyCSVRows">
             <p class="m-0">
               The CSV file has too many records ({{numberOfCSVRows}}).
               Performance will be an issue and your bulk upload may not work
@@ -81,8 +84,7 @@
             <Message
               class="my-3"
               severity="error"
-              v-if="tooManyCSVRows"
-              :key="`survey ${index}`">
+              v-if="tooManyCSVRows">
               <p class="m-0">
                 There were problems parsing the CSV file. Below are the list of errors encountered.
               </p>
